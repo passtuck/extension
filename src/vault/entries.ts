@@ -8,11 +8,20 @@ import type { Credentials } from '../shared/messages';
 export interface Entry {
   item: DecryptedItem;
   project: ProjectNode;
+  orgName: string;
   host: string | null;
 }
 
 export const entryName = (e: Entry) => e.item.meta.name;
-export const entrySubtitle = (e: Entry) => e.item.meta.fields.username || e.host || e.project.name;
+
+export function entrySubtitle(e: Entry): string {
+  const { fields, card } = e.item.meta;
+  return fields.username || (card ? `${card.brand} •••• ${card.last4}` : '') || e.host || e.project.name;
+}
+
+export const hasPassword = (e: Entry) => !!e.item.meta.secretKeys?.includes('password');
+
+export const canFill = (e: Entry) => !!e.host && (hasPassword(e) || !!e.item.meta.fields.username);
 
 export async function loadEntries(session: Session): Promise<Entry[]> {
   const orgs = (await api.orgs(session.token)).filter((o) => o.status === 'active' && o.orgKey);
@@ -23,7 +32,7 @@ export async function loadEntries(session: Session): Promise<Entry[]> {
       const perProject = await Promise.all(
         readable.map(async (project) => {
           const items = await loadItems(session, project).catch(() => []);
-          return items.map((item) => ({ item, project, host: hostOf(itemUrl(item.meta)) }));
+          return items.map((item) => ({ item, project, orgName: org.name, host: hostOf(itemUrl(item.meta)) }));
         }),
       );
       return perProject.flat();
@@ -31,7 +40,6 @@ export async function loadEntries(session: Session): Promise<Entry[]> {
   );
   return perOrg
     .flat()
-    .filter((e) => e.item.meta.secretKeys?.includes('password'))
     .sort((a, b) => entryName(a).localeCompare(entryName(b), undefined, { sensitivity: 'base', numeric: true }));
 }
 

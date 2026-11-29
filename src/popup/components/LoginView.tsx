@@ -1,11 +1,10 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError, errorMessage } from '../../../../app/src/api';
 import { Wordmark } from '../../../../app/src/components/Brand';
-import type { Session } from '../../../../app/src/session';
 import { s } from '../../shared/strings';
-import { loadPrefs, login } from '../../vault/session';
+import { loadPrefs, login, type VaultSession } from '../../vault/session';
 
-export function LoginView({ onSignedIn }: { onSignedIn: (session: Session) => void }) {
+export function LoginView({ onSignedIn }: { onSignedIn: (session: VaultSession) => void }) {
   const [server, setServer] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

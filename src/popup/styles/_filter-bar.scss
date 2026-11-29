@@ -1,0 +1,43 @@
+@use 'mixins' as *;
+
+.filter-bar {
+  display: grid;
+  gap: 8px;
+  padding: 12px 12px 4px;
+
+  &__search {
+    position: relative;
+
+    svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      pointer-events: none;
+    }
+
+    input {
+      padding-left: 34px;
+    }
+  }
+
+  &__types {
+    display: flex;
+    gap: 4px;
+    overflow-x: auto;
+    scrollbar-width: none;
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      flex: none;
+      white-space: nowrap;
+    }
+  }
+
+  &__count {
+    color: var(--text-3);
+    font-size: 0.72rem;
+  }
+}

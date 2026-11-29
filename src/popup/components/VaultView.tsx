@@ -1,31 +1,30 @@
-import { useMemo, useState } from 'react';
+import { useState } from 'react';
 import { ApiError, errorMessage } from '../../../../app/src/api';
-import { Wordmark } from '../../../../app/src/components/Brand';
-import { Icon } from '../../../../app/src/components/Icon';
-import type { Session } from '../../../../app/src/session';
+import { ext } from '../../shared/browser';
 import { hostMatches } from '../../shared/match';
 import { s } from '../../shared/strings';
-import { entryName, entrySubtitle, type Entry } from '../../vault/entries';
-import { copyPassword, fillTab } from '../actions';
+import { canFill, type Entry } from '../../vault/entries';
+import type { VaultSession } from '../../vault/session';
+import { copyPassword, copyText, fillTab } from '../actions';
+import { applyFilters, initialFilters, isDefault, suggestedFor, type Filters } from '../filters';
 import { useActiveTab } from '../hooks/useActiveTab';
 import { useEntries } from '../hooks/useEntries';
-import { EntryItem } from './EntryItem';
+import { EntryList } from './EntryList';
+import { FilterBar } from './FilterBar';
+import { ItemScreen } from './ItemScreen';
+import { VaultHeader } from './VaultHeader';
 
 type Status = { text: string; error: boolean } | null;
 
-export function VaultView({ session, onLock }: { session: Session; onLock: () => void }) {
+export function VaultView({ session, onLock }: { session: VaultSession; onLock: () => void }) {
   const tab = useActiveTab();
   const { entries, error } = useEntries(session, onLock);
-  const [query, setQuery] = useState('');
+  const [filters, setFilters] = useState<Filters>(initialFilters);
+  const [openId, setOpenId] = useState<string | null>(null);
   const [status, setStatus] = useState<Status>(null);
   const [busy, setBusy] = useState(false);
 
-  const shown = useMemo(() => {
-    if (!entries) return [];
-    const q = query.trim().toLowerCase();
-    if (!q) return entries.filter((e) => hostMatches(e.host, tab.host));
-    return entries.filter((e) => [entryName(e), entrySubtitle(e), e.host ?? ''].some((v) => v.toLowerCase().includes(q)));
-  }, [entries, query, tab.host]);
+  const fillableHere = (e: Entry) => tab.tabId !== null && canFill(e) && hostMatches(e.host, tab.host);
 
   async function run(action: () => Promise<string | null>, closeOnSuccess: boolean) {
     setBusy(true);
@@ -42,46 +41,51 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
     }
   }
 
-  const empty = query || !tab.host ? s('nothing') : s('nothingForSite', { host: tab.host });
+  const fill = (e: Entry) => run(() => fillTab(session, e, tab.tabId!), true);
+  const copy = (e: Entry) => run(() => copyPassword(session, e), false);
+  const opened = entries?.find((e) => e.item.id === openId) ?? null;
   const shownStatus: Status = status ?? (error ? { text: error, error: true } : null);
+
+  function body() {
+    if (!entries) return !error && <p className="vault__note">{s('loading')}</p>;
+    if (opened) {
+      return (
+        <ItemScreen
+          session={session}
+          entry={opened}
+          fillHost={fillableHere(opened) ? tab.host : null}
+          busy={busy}
+          onBack={() => setOpenId(null)}
+          onFill={() => fill(opened)}
+          onCopy={(text, label) => run(() => copyText(text, label), false)}
+        />
+      );
+    }
+    if (!entries.length) return <p className="vault__note">{s('empty')}</p>;
+    const listProps = { busy, canFill: fillableHere, onOpen: (e: Entry) => setOpenId(e.item.id), onFill: fill, onCopy: copy };
+    const filtered = applyFilters(entries, filters);
+    const suggested = isDefault(filters) ? suggestedFor(entries, tab.host) : [];
+    const rest = filtered.filter((e) => !suggested.includes(e));
+    return (
+      <>
+        <FilterBar entries={entries} filters={filters} onChange={setFilters} />
+        <div className="vault__lists">
+          {isDefault(filters) && tab.host && (
+            <EntryList title={s('forSite')} hint={tab.host} entries={suggested} empty={s('nothingForSite', { host: tab.host })} {...listProps} />
+          )}
+          <EntryList title={s('all')} entries={rest} empty={suggested.length ? undefined : s('nothing')} {...listProps} />
+        </div>
+      </>
+    );
+  }
 
   return (
     <div className="vault">
-      <header className="vault__header">
-        <Wordmark height={24} title="Passtuck" />
-        <button className="icon-button vault__lock" onClick={onLock} title={s('lock')} aria-label={s('lock')}>
-          <Icon name="lock" size={16} />
-        </button>
-      </header>
-
-      <div className="vault__search">
-        <Icon name="search" size={16} />
-        <input type="search" autoFocus placeholder={s('search')} value={query} onChange={(e) => setQuery(e.target.value)} />
-      </div>
-
-      <h3 className="vault__section">
-        {query ? s('all') : s('forSite')}
-        {!query && tab.host && <span className="vault__host">{tab.host}</span>}
-      </h3>
-
-      <ul className="vault__list">
-        {!entries && !error && <li className="vault__empty">{s('loading')}</li>}
-        {entries && !shown.length && <li className="vault__empty">{empty}</li>}
-        {shown.map((entry) => (
-          <EntryItem
-            key={entry.item.id}
-            entry={entry}
-            canFill={tab.tabId !== null && hostMatches(entry.host, tab.host)}
-            disabled={busy}
-            onFill={() => run(() => fillTab(session, entry, tab.tabId!), true)}
-            onCopy={() => run(() => copyPassword(session, entry), false)}
-          />
-        ))}
-      </ul>
-
+      <VaultHeader onOpenWeb={() => ext.tabs.create({ url: session.server })} onLock={onLock} />
+      {body()}
       <footer className="vault__footer">
         {shownStatus ? (
-          <span className={shownStatus.error ? 'vault__status vault__status--error' : 'vault__status vault__status--ok'}>{shownStatus.text}</span>
+          <span className={`vault__status vault__status--${shownStatus.error ? 'error' : 'ok'}`}>{shownStatus.text}</span>
         ) : (
           <span className="vault__account">{session.email}</span>
         )}

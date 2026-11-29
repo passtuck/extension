@@ -2,7 +2,7 @@ import { ApiError } from '../../../app/src/api';
 import { ext } from '../shared/browser';
 import { hostMatches, hostOf } from '../shared/match';
 import type { BackgroundRequest, FillReply, ListReply } from '../shared/messages';
-import { entryName, entrySubtitle, revealCredentials } from '../vault/entries';
+import { canFill, entryName, entrySubtitle, revealCredentials } from '../vault/entries';
 import { lock, restore } from '../vault/session';
 import { cachedEntries, clearEntries } from './entries-cache';
 
@@ -17,7 +17,7 @@ async function handle(request: BackgroundRequest, frameHost: string | null): Pro
     return request.type === 'list' ? { locked: true } : { ok: false };
   }
   try {
-    const matching = (await cachedEntries(session)).filter((e) => hostMatches(e.host, frameHost));
+    const matching = (await cachedEntries(session)).filter((e) => canFill(e) && hostMatches(e.host, frameHost));
     if (request.type === 'list') {
       return { locked: false, items: matching.map((e) => ({ id: e.item.id, name: entryName(e), subtitle: entrySubtitle(e) })) };
     }

@@ -22,6 +22,8 @@ interface StoredSession {
   lastUsed: number;
 }
 
+export type VaultSession = Session & { server: string };
+
 export interface Prefs {
   server: string;
   email: string;
@@ -49,13 +51,13 @@ async function readStored(): Promise<StoredSession | null> {
   return session ?? null;
 }
 
-async function open(stored: StoredSession, userKey: CryptoKey): Promise<Session> {
+async function open(stored: StoredSession, userKey: CryptoKey): Promise<VaultSession> {
   setApiBase(stored.server);
   const privateKey = await unlockPrivateKey(userKey, stored.protectedPrivateKey);
   return { ...stored, userKey, privateKey };
 }
 
-export async function login(server: string, email: string, password: string, totp?: string): Promise<Session> {
+export async function login(server: string, email: string, password: string, totp?: string): Promise<VaultSession> {
   const origin = serverOrigin(server);
   setApiBase(origin);
   email = normalizeEmail(email);
@@ -86,7 +88,7 @@ export async function login(server: string, email: string, password: string, tot
   }
 }
 
-export async function restore(): Promise<Session | null> {
+export async function restore(): Promise<VaultSession | null> {
   const stored = await readStored();
   if (!stored) return null;
   if (Date.now() - stored.lastUsed > AUTO_LOCK_MS) {

@@ -3,8 +3,8 @@
 .entry {
   display: flex;
   align-items: center;
-  gap: 10px;
-  padding: 7px 8px;
+  gap: 6px;
+  padding: 3px 6px 3px 0;
   border-radius: var(--r);
   transition: background 0.12s var(--ease);
 
@@ -12,9 +12,24 @@
     background: var(--raise);
   }
 
+  &__main {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    flex: 1;
+    min-width: 0;
+    padding: 4px 6px 4px 8px;
+    border: 0;
+    background: none;
+    text-align: left;
+
+    &:hover:not(:disabled) {
+      background: none;
+    }
+  }
+
   &__info {
     display: grid;
-    flex: 1;
     min-width: 0;
   }
 
@@ -30,6 +45,7 @@
   }
 
   &__fill {
+    flex: none;
     padding: 5px 12px;
     font-size: 0.85rem;
   }

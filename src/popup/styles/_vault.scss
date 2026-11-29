@@ -3,64 +3,18 @@
 .vault {
   display: flex;
   flex-direction: column;
-  max-height: $popup-max-height;
+  height: $popup-max-height;
 
-  &__header {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    padding: 12px 12px 10px $gutter;
-    background: var(--panel);
-    border-bottom: 1px solid var(--line);
-  }
-
-  &__lock {
-    margin-left: auto;
-  }
-
-  &__search {
-    position: relative;
-    margin: 12px 12px 4px;
-
-    svg {
-      position: absolute;
-      left: 11px;
-      top: 50%;
-      transform: translateY(-50%);
-      color: var(--text-3);
-      pointer-events: none;
-    }
-
-    input {
-      padding-left: 34px;
-    }
-  }
-
-  &__section {
-    @include caption;
-    display: flex;
-    align-items: baseline;
-    gap: 8px;
-    padding: 10px $gutter + 2 6px;
-  }
-
-  &__host {
-    @include ellipsis;
-    color: var(--accent-text);
-    text-transform: none;
-    letter-spacing: 0;
-  }
-
-  &__list {
+  &__lists {
     flex: 1;
-    margin: 0;
-    padding: 0 6px 6px;
-    list-style: none;
+    min-height: 0;
     overflow-y: auto;
+    padding-bottom: 6px;
   }
 
-  &__empty {
-    padding: 18px 10px;
+  &__note {
+    flex: 1;
+    padding: 24px $gutter;
     color: var(--text-2);
     text-align: center;
   }
@@ -80,6 +34,8 @@
   }
 
   &__status {
+    @include ellipsis;
+
     &--ok {
       color: var(--ok);
     }

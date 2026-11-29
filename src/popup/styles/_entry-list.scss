@@ -1,0 +1,30 @@
+@use 'mixins' as *;
+
+.entry-list {
+  &__title {
+    @include caption;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px $gutter + 2 6px;
+  }
+
+  &__hint {
+    @include ellipsis;
+    color: var(--accent-text);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  &__items {
+    margin: 0;
+    padding: 0 6px;
+    list-style: none;
+  }
+
+  &__empty {
+    padding: 8px $gutter + 2 12px;
+    color: var(--text-2);
+    font-size: 0.85rem;
+  }
+}

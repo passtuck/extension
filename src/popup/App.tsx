@@ -1,13 +1,12 @@
 import { useEffect, useState } from 'react';
-import type { Session } from '../../../app/src/session';
 import { IconContext } from '../../../app/src/siteIcons';
 import { s } from '../shared/strings';
-import { lock, restore } from '../vault/session';
+import { lock, restore, type VaultSession } from '../vault/session';
 import { LoginView } from './components/LoginView';
 import { VaultView } from './components/VaultView';
 
 export function App() {
-  const [session, setSession] = useState<Session | null | undefined>(undefined);
+  const [session, setSession] = useState<VaultSession | null | undefined>(undefined);
 
   useEffect(() => {
     restore()

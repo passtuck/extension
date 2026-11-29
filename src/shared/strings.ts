@@ -26,6 +26,12 @@ const uk = {
   noItemsHere: 'Для цього сайту записів немає',
   failed: 'Не вдалося заповнити',
   reloadPage: 'Оновіть сторінку й спробуйте ще раз.',
+  openWeb: 'Відкрити веб-версію',
+  allTypes: 'Усі',
+  allFolders: 'Усі папки',
+  fillOn: 'Заповнити на {host}',
+  copiedLabel: 'Скопійовано: {label}',
+  empty: 'У сховищі ще немає записів',
 };
 
 const en: typeof uk = {
@@ -56,6 +62,12 @@ const en: typeof uk = {
   noItemsHere: 'No items for this site',
   failed: 'Could not fill',
   reloadPage: 'Reload the page and try again.',
+  openWeb: 'Open the web app',
+  allTypes: 'All',
+  allFolders: 'All folders',
+  fillOn: 'Fill on {host}',
+  copiedLabel: 'Copied: {label}',
+  empty: 'Your vault has no items yet',
 };
 
 const lang = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase().split('-')[0]).find((l) => l === 'uk' || l === 'en');
