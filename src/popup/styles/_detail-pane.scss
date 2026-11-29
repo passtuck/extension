@@ -29,7 +29,26 @@
   }
 
   .detail-head {
+    flex-wrap: wrap;
     margin-bottom: 1rem;
+  }
+
+  .detail-actions {
+    flex: 1 0 100%;
+    gap: 6px;
+
+    .icon-btn {
+      flex: none;
+      width: 36px;
+      height: 36px;
+      border: 1px solid var(--line);
+      border-radius: var(--r);
+    }
+
+    .pill {
+      flex: 1;
+      justify-content: center;
+    }
   }
 
   .detail-title h2 {
