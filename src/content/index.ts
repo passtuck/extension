@@ -1,6 +1,6 @@
 import { ext } from '../shared/browser';
 import type { FillResult, TabRequest } from '../shared/messages';
-import { hasFieldIcon, positionFieldIcons, syncFieldIcons } from './field-icons';
+import { positionFieldIcons, syncFieldIcons } from './field-icons';
 import { fillCredentials } from './fill';
 import { closeMenu, menuInput, openMenu, positionMenu } from './menu';
 import { rememberFilled, watchSubmissions } from './capture';
@@ -11,13 +11,14 @@ import { checkSaveOffer } from './save-prompt';
 const RESCAN_DELAY_MS = 250;
 const OFFER_DELAY_MS = 800;
 
-let focused: HTMLInputElement | null = null;
+const focusedInput = () => (document.activeElement instanceof HTMLInputElement ? document.activeElement : null);
+
 let frame = 0;
 function schedulePosition() {
   if (frame) return;
   frame = requestAnimationFrame(() => {
     frame = 0;
-    positionFieldIcons(menuInput() ?? focused);
+    positionFieldIcons(menuInput() ?? focusedInput());
     positionMenu();
   });
 }
@@ -41,22 +42,8 @@ new MutationObserver(() => {
 
 document.addEventListener('mousedown', (e) => !isInsideOverlay(e) && closeMenu(), true);
 document.addEventListener('keydown', (e) => e.key === 'Escape' && closeMenu(), true);
-document.addEventListener(
-  'focusin',
-  (e) => {
-    focused = hasFieldIcon(e.target) ? e.target : null;
-    schedulePosition();
-  },
-  true,
-);
-document.addEventListener(
-  'focusout',
-  (e) => {
-    if (e.target === focused) focused = null;
-    schedulePosition();
-  },
-  true,
-);
+document.addEventListener('focusin', schedulePosition, true);
+document.addEventListener('focusout', schedulePosition, true);
 window.addEventListener('scroll', schedulePosition, { capture: true, passive: true });
 window.addEventListener('resize', schedulePosition, { passive: true });
 

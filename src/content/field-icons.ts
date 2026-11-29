@@ -10,8 +10,6 @@ const MIN_FIELD_WIDTH = 60;
 
 const icons = new Map<HTMLInputElement, HTMLButtonElement>();
 
-export const hasFieldIcon = (node: EventTarget | null): node is HTMLInputElement => node instanceof HTMLInputElement && icons.has(node);
-
 export function syncFieldIcons(onActivate: (input: HTMLInputElement) => void) {
   for (const [input, icon] of icons) {
     if (input.isConnected && isLoginField(input)) continue;
