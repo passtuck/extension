@@ -3,6 +3,7 @@ import { h, mountOverlay, onTrustedClick, layer } from './overlay';
 
 const ICON_SIZE = 18;
 const ICON_INSET = 8;
+const MIN_FIELD_WIDTH = 60;
 
 const icons = new Map<HTMLInputElement, HTMLButtonElement>();
 
@@ -28,9 +29,10 @@ export function syncFieldIcons(onActivate: (input: HTMLInputElement) => void) {
 export function positionFieldIcons(active: HTMLInputElement | null) {
   for (const [input, icon] of icons) {
     const rect = visibleRect(input);
-    icon.classList.toggle('field-icon--hidden', !rect);
+    const fits = !!rect && rect.width >= MIN_FIELD_WIDTH;
+    icon.classList.toggle('field-icon--hidden', !fits);
     icon.classList.toggle('field-icon--active', input === active);
-    if (!rect) continue;
+    if (!fits) continue;
     icon.style.left = `${rect.right - ICON_SIZE - ICON_INSET}px`;
     icon.style.top = `${rect.top + (rect.height - ICON_SIZE) / 2}px`;
   }

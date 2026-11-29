@@ -1,6 +1,6 @@
 import { useMemo, useState } from 'react';
 import { ApiError, errorMessage } from '../../../../app/src/api';
-import { Mark, Wordmark } from '../../../../app/src/components/Brand';
+import { Wordmark } from '../../../../app/src/components/Brand';
 import { Icon } from '../../../../app/src/components/Icon';
 import type { Session } from '../../../../app/src/session';
 import { hostMatches } from '../../shared/match';
@@ -48,8 +48,7 @@ export function VaultView({ session, onLock }: { session: Session; onLock: () =>
   return (
     <div className="vault">
       <header className="vault__header">
-        <Mark size={22} />
-        <Wordmark height={17} title="Passtuck" />
+        <Wordmark height={24} title="Passtuck" />
         <button className="icon-button vault__lock" onClick={onLock} title={s('lock')} aria-label={s('lock')}>
           <Icon name="lock" size={16} />
         </button>

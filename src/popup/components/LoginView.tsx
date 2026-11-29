@@ -1,6 +1,6 @@
 import { useEffect, useState, type FormEvent } from 'react';
 import { ApiError, errorMessage } from '../../../../app/src/api';
-import { Mark, Wordmark } from '../../../../app/src/components/Brand';
+import { Wordmark } from '../../../../app/src/components/Brand';
 import type { Session } from '../../../../app/src/session';
 import { s } from '../../shared/strings';
 import { loadPrefs, login } from '../../vault/session';
@@ -44,8 +44,7 @@ export function LoginView({ onSignedIn }: { onSignedIn: (session: Session) => vo
   return (
     <form className="login" onSubmit={submit}>
       <div className="login__brand">
-        <Mark size={44} />
-        <Wordmark height={30} title="Passtuck" />
+        <Wordmark height={44} title="Passtuck" />
       </div>
       <p className="login__lead">{needCode ? s('needTotp') : s('signInText')}</p>
       {needCode ? (

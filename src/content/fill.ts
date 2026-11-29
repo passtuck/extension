@@ -1,5 +1,5 @@
 import { hostMatches } from '../shared/match';
-import { isEditable, isOneTimeCode, isPassword, isTextual, isUsername, visibleRect } from '../shared/fields';
+import { isDigitCell, isEditable, isOneTimeCode, isPassword, isTextual, isUsername, visibleRect } from '../shared/fields';
 import type { Credentials, FillResult } from '../shared/messages';
 
 const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
@@ -30,8 +30,13 @@ export function fillCredentials(itemHost: string, { username, password, code }: 
     const before = scope.slice(0, scope.indexOf(passwordField)).filter((i) => isTextual(i) && !isOneTimeCode(i));
     put(before.find(isUsername) ?? before.at(-1), username);
   } else {
-    put(inputs.find((i) => isUsername(i) && !isOneTimeCode(i)), username);
+    put(inputs.find(isUsername), username);
   }
-  put(inputs.find(isOneTimeCode), code);
+  const codeFields = inputs.filter((i) => isOneTimeCode(i) && !used.has(i));
+  if (code && codeFields.length >= code.length && codeFields.slice(0, code.length).every(isDigitCell)) {
+    [...code].forEach((digit, i) => put(codeFields[i], digit));
+  } else {
+    put(codeFields[0], code);
+  }
   return { ok: true, filled: used.size };
 }
