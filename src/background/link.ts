@@ -1,11 +1,13 @@
 import { fromB64, generateKeyPair, importPrivateKey, toB64, unseal } from '../../../app/src/core/index.js';
-import { linkAad, linkHash, type LinkPayload, type LinkRequest, type LinkResponse } from '../../../app/src/extensionLink';
+import { linkAad, type LinkPayload, type LinkRequest, type LinkResponse } from '../../../app/src/extensionLink';
 import { ext } from '../shared/browser';
 import type { TabRequest } from '../shared/messages';
 import { saveLinkedSession, serverOrigin } from '../vault/session';
 import { clearEntries } from './entries-cache';
 
 const LINK_TTL_MS = 10 * 60 * 1000;
+const DELIVERY_ATTEMPTS = 30;
+const DELIVERY_INTERVAL_MS = 500;
 
 interface PendingLink {
   server: string;
@@ -24,16 +26,25 @@ async function readPending(): Promise<PendingLink | null> {
 
 const randomState = () => toB64(crypto.getRandomValues(new Uint8Array(24))).replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
 
+const deliver = (tabId: number, request: LinkRequest) =>
+  ext.tabs.sendMessage(tabId, { type: 'link-request', request } satisfies TabRequest, { frameId: 0 }).then(
+    () => true,
+    () => false,
+  );
+
+async function deliverWhenReady(tabId: number, request: LinkRequest): Promise<boolean> {
+  for (let i = 0; i < DELIVERY_ATTEMPTS; i++) {
+    if (await deliver(tabId, request)) return true;
+    await new Promise((resolve) => setTimeout(resolve, DELIVERY_INTERVAL_MS));
+  }
+  return false;
+}
+
 async function askExistingTab(server: string, request: LinkRequest): Promise<number | null> {
   const tabs = await ext.tabs.query({ url: `${server}/*` });
   for (const tab of tabs) {
     if (tab.id === undefined) continue;
-    const message: TabRequest = { type: 'link-request', request };
-    const delivered = await ext.tabs.sendMessage(tab.id, message, { frameId: 0 }).then(
-      () => true,
-      () => false,
-    );
-    if (!delivered) continue;
+    if (!(await deliver(tab.id, request))) continue;
     await ext.tabs.update(tab.id, { active: true });
     if (tab.windowId !== undefined) await ext.windows.update(tab.windowId, { focused: true });
     return tab.id;
@@ -61,8 +72,9 @@ export async function startLink(serverInput: string): Promise<void> {
     await ext.storage.session.set({ link: { ...pending, tabId: existing } });
     return;
   }
-  const tab = await ext.tabs.create({ url: `${server}/${linkHash(request)}` });
+  const tab = await ext.tabs.create({ url: `${server}/` });
   await ext.storage.session.set({ link: { ...pending, tabId: tab.id ?? null, createdTab: true } });
+  if (tab.id !== undefined) await deliverWhenReady(tab.id, request);
 }
 
 export async function completeLink(response: LinkResponse, senderUrl: string, senderTabId: number | undefined): Promise<boolean> {

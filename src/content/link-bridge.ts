@@ -2,8 +2,10 @@ import { isLinkResponse, LINK_RESULT, type LinkRequest, type LinkResult } from '
 import { ext } from '../shared/browser';
 import type { BackgroundRequest } from '../shared/messages';
 
+const RESEND_DELAYS_MS = [0, 1000, 3000];
+
 export function forwardLinkRequest(request: LinkRequest) {
-  window.postMessage(request, location.origin);
+  for (const delay of RESEND_DELAYS_MS) setTimeout(() => window.postMessage(request, location.origin), delay);
 }
 
 window.addEventListener('message', async (e) => {
