@@ -4,7 +4,7 @@ import { IconContext } from '../../../app/src/siteIcons';
 import { setThemePref } from '../../../app/src/theme';
 import { ext } from '../shared/browser';
 import { s, setStringsLocale } from '../shared/strings';
-import { loadPrefs, lock, restore, type VaultSession } from '../vault/session';
+import { loadPrefs, lock, refreshLocale, restore, type VaultSession } from '../vault/session';
 import { LoginView } from './components/LoginView';
 import { VaultView } from './components/VaultView';
 
@@ -15,6 +15,7 @@ function applyAccountLook(locale: string | null | undefined) {
 
 export function App() {
   const [session, setSession] = useState<VaultSession | null | undefined>(undefined);
+  const [, rerender] = useState(0);
 
   useEffect(() => {
     loadPrefs().then((p) => {
@@ -24,7 +25,16 @@ export function App() {
     const load = () =>
       restore()
         .then((next) => {
-          if (next) applyAccountLook(next.locale);
+          if (next) {
+            applyAccountLook(next.locale);
+            refreshLocale(next)
+              .then((locale) => {
+                if (locale === next.locale) return;
+                applyAccountLook(locale);
+                rerender((n) => n + 1);
+              })
+              .catch(() => {});
+          }
           setSession(next);
         })
         .catch(() => setSession(null));

@@ -109,6 +109,15 @@ export async function restore(): Promise<VaultSession | null> {
   return { ...rest, privateKey: await importPrivateKey(fromB64(privateKey)) };
 }
 
+export async function refreshLocale(session: VaultSession): Promise<string | null> {
+  const { locale } = await api.me(session.token);
+  if (locale === session.locale) return locale;
+  const stored = await readStored();
+  if (stored?.token === session.token) await ext.storage.session.set({ session: { ...stored, locale } });
+  await savePrefs({ locale });
+  return locale;
+}
+
 export async function lock(): Promise<void> {
   const stored = await readStored();
   await ext.storage.session.remove('session');
