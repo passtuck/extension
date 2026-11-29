@@ -16,7 +16,7 @@ export const entryName = (e: Entry) => e.item.meta.name;
 
 export function entrySubtitle(e: Entry): string {
   const { fields, card } = e.item.meta;
-  return fields.username || (card ? `${card.brand} •••• ${card.last4}` : '') || e.host || e.project.name;
+  return fields.username || (card ? `${card.brand.charAt(0).toUpperCase()}${card.brand.slice(1)} •••• ${card.last4}` : '') || e.host || e.project.name;
 }
 
 export const hasPassword = (e: Entry) => !!e.item.meta.secretKeys?.includes('password');

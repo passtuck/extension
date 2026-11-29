@@ -3,6 +3,7 @@ import type { FillResult, TabRequest } from '../shared/messages';
 import { positionFieldIcons, syncFieldIcons } from './field-icons';
 import { fillCredentials } from './fill';
 import { closeMenu, menuInput, openMenu, positionMenu } from './menu';
+import { forwardLinkRequest } from './link-bridge';
 import { isInsideOverlay } from './overlay';
 
 const RESCAN_DELAY_MS = 250;
@@ -40,10 +41,13 @@ document.addEventListener('focusin', schedulePosition, true);
 window.addEventListener('scroll', schedulePosition, { capture: true, passive: true });
 window.addEventListener('resize', schedulePosition, { passive: true });
 
-ext.runtime.onMessage.addListener((request: TabRequest, sender, reply: (r: FillResult) => void) => {
-  if (sender.id !== ext.runtime.id || sender.tab || request.type !== 'fill-credentials') return false;
-  if (window !== window.top) return false;
-  reply(fillCredentials(request.host, request));
+ext.runtime.onMessage.addListener((request: TabRequest, sender, reply: (r: FillResult | boolean) => void) => {
+  if (sender.id !== ext.runtime.id || sender.tab || window !== window.top) return false;
+  if (request.type === 'fill-credentials') reply(fillCredentials(request.host, request));
+  if (request.type === 'link-request') {
+    forwardLinkRequest(request.request);
+    reply(true);
+  }
   return false;
 });
 

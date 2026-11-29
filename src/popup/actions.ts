@@ -12,7 +12,7 @@ export async function copyText(text: string, label: string): Promise<string> {
 
 export async function copyPassword(session: Session, entry: Entry): Promise<string> {
   const { password } = await revealCredentials(session, entry);
-  return copyText(password, s('password'));
+  return copyText(password, s('passwordLabel'));
 }
 
 export async function fillTab(session: Session, entry: Entry, tabId: number): Promise<string | null> {

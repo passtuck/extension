@@ -27,6 +27,8 @@
     gap: 4px;
     overflow-x: auto;
     scrollbar-width: none;
+    padding-right: 24px;
+    mask-image: linear-gradient(to right, #000 calc(100% - 28px), transparent);
 
     .chip {
       display: inline-flex;

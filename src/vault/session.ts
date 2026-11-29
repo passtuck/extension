@@ -1,6 +1,8 @@
-import { deriveLogin, exportUserKeyRaw, fromB64, importAesKey, toB64, unlockPrivateKey, type KdfParams } from '../../../app/src/core/index.js';
+import { fromB64, importPrivateKey, type KdfParams } from '../../../app/src/core/index.js';
 import { api, setApiBase, UserError } from '../../../app/src/api';
-import { normalizeEmail, type Session } from '../../../app/src/session';
+import type { LinkPayload } from '../../../app/src/extensionLink';
+import type { Session } from '../../../app/src/session';
+import type { ThemePref } from '../../../app/src/theme';
 import { ext } from '../shared/browser';
 import { s } from '../shared/strings';
 
@@ -16,9 +18,8 @@ interface StoredSession {
   salt: string;
   kdf: KdfParams;
   protectedKey: string;
-  protectedPrivateKey: string;
   locale: string | null;
-  userKey: string;
+  privateKey: string;
   lastUsed: number;
 }
 
@@ -26,12 +27,17 @@ export type VaultSession = Session & { server: string };
 
 export interface Prefs {
   server: string;
-  email: string;
+  theme?: ThemePref;
+  locale?: string | null;
 }
 
 export async function loadPrefs(): Promise<Prefs> {
   const { prefs } = (await ext.storage.local.get('prefs')) as { prefs?: Prefs };
-  return prefs ?? { server: DEFAULT_SERVER, email: '' };
+  return { server: DEFAULT_SERVER, ...prefs };
+}
+
+async function savePrefs(patch: Partial<Prefs>) {
+  await ext.storage.local.set({ prefs: { ...(await loadPrefs()), ...patch } });
 }
 
 export function serverOrigin(server: string): string {
@@ -51,41 +57,23 @@ async function readStored(): Promise<StoredSession | null> {
   return session ?? null;
 }
 
-async function open(stored: StoredSession, userKey: CryptoKey): Promise<VaultSession> {
-  setApiBase(stored.server);
-  const privateKey = await unlockPrivateKey(userKey, stored.protectedPrivateKey);
-  return { ...stored, userKey, privateKey };
-}
-
-export async function login(server: string, email: string, password: string, totp?: string): Promise<VaultSession> {
-  const origin = serverOrigin(server);
-  setApiBase(origin);
-  email = normalizeEmail(email);
-  const { salt, kdf } = await api.prelogin(email);
-  const { encKey, authHash } = await deriveLogin(password, salt, kdf);
-  const res = await api.login({ email, authHash, totp });
-  const raw = await exportUserKeyRaw(encKey, res.protectedKey);
-  try {
-    const stored: StoredSession = {
-      server: origin,
-      userId: res.userId,
-      email,
-      token: res.token,
-      publicKey: res.publicKey,
-      salt,
-      kdf,
-      protectedKey: res.protectedKey,
-      protectedPrivateKey: res.protectedPrivateKey,
-      locale: res.locale,
-      userKey: toB64(raw),
-      lastUsed: Date.now(),
-    };
-    await ext.storage.session.set({ session: stored });
-    await ext.storage.local.set({ prefs: { server: origin, email } satisfies Prefs });
-    return await open(stored, await importAesKey(raw));
-  } finally {
-    raw.fill(0);
-  }
+export async function saveLinkedSession(server: string, payload: LinkPayload): Promise<void> {
+  const stored: StoredSession = {
+    server,
+    userId: payload.userId,
+    email: payload.email,
+    token: payload.token,
+    publicKey: payload.publicKey,
+    salt: payload.salt,
+    kdf: payload.kdf,
+    protectedKey: payload.protectedKey,
+    locale: payload.locale,
+    privateKey: payload.privateKey,
+    lastUsed: Date.now(),
+  };
+  await importPrivateKey(fromB64(stored.privateKey));
+  await ext.storage.session.set({ session: stored });
+  await savePrefs({ server, theme: payload.theme, locale: payload.locale });
 }
 
 export async function restore(): Promise<VaultSession | null> {
@@ -96,7 +84,9 @@ export async function restore(): Promise<VaultSession | null> {
     return null;
   }
   await ext.storage.session.set({ session: { ...stored, lastUsed: Date.now() } });
-  return open(stored, await importAesKey(fromB64(stored.userKey)));
+  setApiBase(stored.server);
+  const { privateKey, lastUsed, ...rest } = stored;
+  return { ...rest, privateKey: await importPrivateKey(fromB64(privateKey)) };
 }
 
 export async function lock(): Promise<void> {

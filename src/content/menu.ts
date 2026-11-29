@@ -1,7 +1,7 @@
 import { ext } from '../shared/browser';
 import { visibleRect } from '../shared/fields';
 import type { BackgroundRequest, FillReply, InlineItem, ListReply } from '../shared/messages';
-import { s } from '../shared/strings';
+import { s, setStringsLocale } from '../shared/strings';
 import { fillCredentials } from './fill';
 import { h, layer, onTrustedClick } from './overlay';
 
@@ -74,6 +74,7 @@ export async function openMenu(input: HTMLInputElement) {
 
   const reply = await send<ListReply>({ type: 'list' });
   if (current?.box !== box) return;
+  if (reply && !reply.locked) setStringsLocale(reply.locale);
   if (!reply || reply.locked) box.replaceChildren(header(), ...lockedView());
   else if (!reply.items.length) box.replaceChildren(header(), h('div', 'menu__note', s('noItemsHere')));
   else box.replaceChildren(header(), ...reply.items.map(itemView));

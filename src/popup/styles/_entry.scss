@@ -15,16 +15,25 @@
   &__main {
     display: flex;
     align-items: center;
+    justify-content: flex-start;
     gap: 10px;
     flex: 1;
     min-width: 0;
+    height: auto;
     padding: 4px 6px 4px 8px;
     border: 0;
     background: none;
+    color: inherit;
+    font-weight: 400;
     text-align: left;
+    white-space: normal;
 
     &:hover:not(:disabled) {
       background: none;
+    }
+
+    &:active:not(:disabled) {
+      transform: none;
     }
   }
 

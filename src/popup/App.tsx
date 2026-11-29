@@ -1,21 +1,41 @@
 import { useEffect, useState } from 'react';
+import { isLocale, setLocale } from '../../../app/src/i18n';
 import { IconContext } from '../../../app/src/siteIcons';
-import { s } from '../shared/strings';
-import { lock, restore, type VaultSession } from '../vault/session';
+import { setThemePref } from '../../../app/src/theme';
+import { ext } from '../shared/browser';
+import { s, setStringsLocale } from '../shared/strings';
+import { loadPrefs, lock, restore, type VaultSession } from '../vault/session';
 import { LoginView } from './components/LoginView';
 import { VaultView } from './components/VaultView';
+
+function applyAccountLook(locale: string | null | undefined) {
+  setStringsLocale(locale);
+  if (isLocale(locale)) setLocale(locale);
+}
 
 export function App() {
   const [session, setSession] = useState<VaultSession | null | undefined>(undefined);
 
   useEffect(() => {
-    restore()
-      .then(setSession)
-      .catch(() => setSession(null));
+    loadPrefs().then((p) => {
+      if (p.theme) setThemePref(p.theme);
+      applyAccountLook(p.locale);
+    });
+    const load = () =>
+      restore()
+        .then((next) => {
+          if (next) applyAccountLook(next.locale);
+          setSession(next);
+        })
+        .catch(() => setSession(null));
+    load();
+    const onChange = (changes: Record<string, chrome.storage.StorageChange>) => 'session' in changes && load();
+    ext.storage.session.onChanged.addListener(onChange);
+    return () => ext.storage.session.onChanged.removeListener(onChange);
   }, []);
 
   if (session === undefined) return <p className="popup-loading">{s('loading')}</p>;
-  if (!session) return <LoginView onSignedIn={setSession} />;
+  if (!session) return <LoginView />;
 
   const signOut = async () => {
     await lock();

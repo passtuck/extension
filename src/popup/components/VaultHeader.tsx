@@ -5,7 +5,7 @@ import { s } from '../../shared/strings';
 export function VaultHeader({ onOpenWeb, onLock }: { onOpenWeb: () => void; onLock: () => void }) {
   return (
     <header className="vault-header">
-      <Wordmark height={24} title="Passtuck" />
+      <Wordmark height={28} title="Passtuck" />
       <div className="vault-header__actions">
         <button className="icon-button" onClick={onOpenWeb} title={s('openWeb')} aria-label={s('openWeb')}>
           <Icon name="external" size={16} />
