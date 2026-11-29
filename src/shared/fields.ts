@@ -26,6 +26,16 @@ export function isOneTimeCode(input: HTMLInputElement): boolean {
 export const isUsername = (input: HTMLInputElement) =>
   isTextual(input) && !isOneTimeCode(input) && (/username|email/.test(input.autocomplete) || typeOf(input) === 'email' || USER_HINT.test(hint(input)));
 
+const NEW_PASSWORD_HINT = /new|confirm|repeat|retype|again|signup|sign-up|register|create|нов|повтор|підтвер|регістр/i;
+
+export function isNewPassword(input: HTMLInputElement): boolean {
+  if (!isPassword(input)) return false;
+  if (input.autocomplete === 'new-password') return true;
+  if (input.autocomplete === 'current-password') return false;
+  const root = input.form ?? document;
+  return root.querySelectorAll('input[type="password"]').length > 1 || NEW_PASSWORD_HINT.test(hint(input));
+}
+
 export const isEditable = (input: HTMLInputElement) => !input.disabled && !input.readOnly;
 
 export const isLoginField = (input: HTMLInputElement) => isEditable(input) && (isPassword(input) || isUsername(input) || isOneTimeCode(input));

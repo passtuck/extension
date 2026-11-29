@@ -1,9 +1,10 @@
 import { ext } from '../shared/browser';
-import { visibleRect } from '../shared/fields';
+import { DEFAULT_GENERATOR, generatePassword } from '../../../app/src/core/generator';
+import { isNewPassword, visibleRect } from '../shared/fields';
 import type { BackgroundRequest, FillReply, InlineItem, ListReply } from '../shared/messages';
 import { s, setStringsLocale } from '../shared/strings';
 import { rememberFilled } from './capture';
-import { fillCredentials } from './fill';
+import { fillCredentials, fillNewPassword } from './fill';
 import { h, layer, onTrustedClick } from './overlay';
 
 const MENU_WIDTH = { min: 260, max: 360 };
@@ -67,6 +68,20 @@ async function fill(id: string) {
   fillCredentials(reply.host, reply);
 }
 
+function generatorView(input: HTMLInputElement) {
+  const password = generatePassword(DEFAULT_GENERATOR);
+  const row = h('button', 'menu__item menu__item--generator');
+  row.type = 'button';
+  const info = h('span', 'menu__info');
+  info.append(h('span', 'menu__name', s('generate')), h('span', 'menu__subtitle menu__subtitle--mono', password));
+  row.append(h('span', 'menu__tile menu__tile--accent', '✱'), info);
+  onTrustedClick(row, () => {
+    fillNewPassword(input, password);
+    closeMenu();
+  });
+  return row;
+}
+
 export async function openMenu(input: HTMLInputElement) {
   closeMenu();
   const box = h('div', 'menu');
@@ -78,8 +93,9 @@ export async function openMenu(input: HTMLInputElement) {
   const reply = await send<ListReply>({ type: 'list' });
   if (current?.box !== box) return;
   if (reply && !reply.locked) setStringsLocale(reply.locale);
-  if (!reply || reply.locked) box.replaceChildren(header(), ...lockedView());
-  else if (!reply.items.length) box.replaceChildren(header(), h('div', 'menu__note', s('noItemsHere')));
-  else box.replaceChildren(header(), ...reply.items.map(itemView));
+  const generator = isNewPassword(input) ? [generatorView(input)] : [];
+  if (!reply || reply.locked) box.replaceChildren(header(), ...generator, ...lockedView());
+  else if (!reply.items.length) box.replaceChildren(header(), ...generator, ...(generator.length ? [] : [h('div', 'menu__note', s('noItemsHere'))]));
+  else box.replaceChildren(header(), ...generator, ...reply.items.map(itemView));
   positionMenu();
 }

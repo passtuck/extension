@@ -1,14 +1,21 @@
 import { hostMatches } from '../shared/match';
-import { isDigitCell, isEditable, isOneTimeCode, isPassword, isTextual, isUsername, visibleRect } from '../shared/fields';
+import { isDigitCell, isEditable, isNewPassword, isOneTimeCode, isPassword, isTextual, isUsername, visibleRect } from '../shared/fields';
 import type { Credentials, FillResult } from '../shared/messages';
 
 const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
 
-function typeInto(input: HTMLInputElement, value: string) {
+export function typeInto(input: HTMLInputElement, value: string) {
   input.focus();
   valueSetter.call(input, value);
   input.dispatchEvent(new Event('input', { bubbles: true }));
   input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+export function fillNewPassword(input: HTMLInputElement, password: string): number {
+  const root = input.form ?? document;
+  const targets = [...root.querySelectorAll('input')].filter((i) => isPassword(i) && isEditable(i) && (i === input || isNewPassword(i)));
+  targets.forEach((i) => typeInto(i, password));
+  return targets.length;
 }
 
 export function fillCredentials(itemHost: string, { username, password, code }: Credentials): FillResult {

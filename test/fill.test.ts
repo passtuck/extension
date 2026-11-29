@@ -56,3 +56,19 @@ describe('filling', () => {
     expect(values()).toEqual(['', '']);
   });
 });
+
+describe('generated passwords', () => {
+  it('detects new-password fields', async () => {
+    const { isNewPassword } = await import('../src/shared/fields');
+    document.body.innerHTML = `<form><input type="password" autocomplete="new-password"><input type="password" name="confirm"></form><input type="password" id="login" autocomplete="current-password">`;
+    expect([...document.querySelectorAll('input')].map(isNewPassword)).toEqual([true, true, false]);
+  });
+
+  it('fills the password and its confirmation', async () => {
+    const { fillNewPassword } = await import('../src/content/fill');
+    document.body.innerHTML = `<form><input name="email"><input type="password" name="password"><input type="password" name="password_confirm"></form>`;
+    const first = document.querySelector<HTMLInputElement>('input[type=password]')!;
+    expect(fillNewPassword(first, 'Gen3rated!pw')).toBe(2);
+    expect([...document.querySelectorAll('input')].map((i) => i.value)).toEqual(['', 'Gen3rated!pw', 'Gen3rated!pw']);
+  });
+});

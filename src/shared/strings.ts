@@ -64,6 +64,7 @@ const uk = {
   type: 'Тип',
   sort: 'Сортування',
   settings: 'Налаштування',
+  generate: 'Згенерувати надійний пароль',
 };
 
 const en: typeof uk = {
@@ -132,6 +133,7 @@ const en: typeof uk = {
   type: 'Type',
   sort: 'Sort',
   settings: 'Settings',
+  generate: 'Generate a strong password',
 };
 
 const browserLang = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase().split('-')[0]).find((l) => l === 'uk' || l === 'en');
