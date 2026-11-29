@@ -27,8 +27,8 @@ export function EntryItem({ entry, selected, favorite, canFill, disabled, onSele
         </span>
       </button>
       {canFill && (
-        <button className="primary entry__fill" disabled={disabled} onClick={onFill}>
-          {s('fill')}
+        <button className="primary entry__fill" disabled={disabled} onClick={onFill} title={s('fill')} aria-label={s('fill')}>
+          <Icon name="wand" size={15} />
         </button>
       )}
     </li>
