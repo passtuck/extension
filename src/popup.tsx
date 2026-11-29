@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent } from 'react';
 import { createRoot } from 'react-dom/client';
-import { ApiError, errorMessage, UserError } from '../../app/src/api';
+import { ApiError, errorMessage } from '../../app/src/api';
 import type { Session } from '../../app/src/session';
 import { fillPage, type FillResult } from './fill';
 import { s } from './strings';
@@ -54,11 +54,9 @@ function Login({ onDone }: { onDone: (s: Session) => void }) {
       setError(errorMessage(err));
       return;
     }
-    const granted = ext.permissions.request({ origins: [`${origin}/*`] });
     setBusy(true);
     (async () => {
       try {
-        if (!(await granted)) throw new UserError(s('permissionDenied'));
         onDone(await login(origin, email, password, needTotp ? totp.trim() : undefined));
       } catch (err) {
         if (err instanceof ApiError && err.code === 'totp_required') setNeedTotp(true);

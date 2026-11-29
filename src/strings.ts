@@ -21,7 +21,6 @@ const uk = {
   wrongSite: 'Сторінка змінилась. Відкрийте розширення ще раз.',
   loading: 'Завантаження…',
   insecureServer: 'Сервер має працювати через https:// (http:// дозволено лише для localhost).',
-  permissionDenied: 'Без доступу до сервера розширення не зможе працювати.',
   needTotp: 'Введіть код із застосунку автентифікації',
 };
 
@@ -46,7 +45,6 @@ const en: typeof uk = {
   wrongSite: 'The page changed. Open the extension again.',
   loading: 'Loading…',
   insecureServer: 'The server must use https:// (http:// is allowed only for localhost).',
-  permissionDenied: 'The extension cannot work without access to the server.',
   needTotp: 'Enter the code from your authenticator app',
 };
 
