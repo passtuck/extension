@@ -6,7 +6,8 @@
   "scripts": {
     "build": "tsc --noEmit && vite build && vite build -c vite.content.config.ts",
     "test": "vitest run",
-    "typecheck": "tsc --noEmit"
+    "typecheck": "tsc --noEmit",
+    "package": "npm run build && rm -f passtuck.zip && cd dist && zip -qrX ../passtuck.zip ."
   },
   "dependencies": {
     "hash-wasm": "^4.12.0",
