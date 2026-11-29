@@ -5,6 +5,7 @@ import { enableOfflineCache } from '../../../app/src/offline';
 import type { Session } from '../../../app/src/session';
 import type { ThemePref } from '../../../app/src/theme';
 import { ext } from '../shared/browser';
+import { forgetPersisted, persistSession, resumeSession, touchPersisted } from './persist';
 import { s } from '../shared/strings';
 
 const AUTO_LOCK_MS = 15 * 60 * 1000;
@@ -93,16 +94,23 @@ export async function saveLinkedSession(server: string, payload: LinkPayload): P
   await importPrivateKey(fromB64(stored.privateKey));
   await ext.storage.session.set({ session: stored });
   await savePrefs({ server, theme: payload.theme, locale: payload.locale });
+  await persistSession(stored).catch(() => {});
+}
+
+async function resumed(): Promise<StoredSession | null> {
+  const stored = await resumeSession<StoredSession>(AUTO_LOCK_MS);
+  return stored && { ...stored, lastUsed: Date.now() };
 }
 
 export async function restore(): Promise<VaultSession | null> {
-  const stored = await readStored();
+  const stored = (await readStored()) ?? (await resumed());
   if (!stored) return null;
   if (Date.now() - stored.lastUsed > AUTO_LOCK_MS) {
     await lock();
     return null;
   }
   await ext.storage.session.set({ session: { ...stored, lastUsed: Date.now() } });
+  await touchPersisted(stored.token);
   setApiBase(stored.server);
   enableOfflineCache(offlineStore, stored.userId);
   const { privateKey, lastUsed, ...rest } = stored;
@@ -122,6 +130,7 @@ export async function refreshAccount(session: VaultSession): Promise<{ locale: s
 export async function lock(): Promise<void> {
   const stored = await readStored();
   await ext.storage.session.remove('session');
+  await forgetPersisted();
   await clearOfflineCache();
   if (!stored) return;
   setApiBase(stored.server);

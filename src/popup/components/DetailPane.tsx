@@ -70,14 +70,15 @@ export function DetailPane(p: Props) {
 
   return (
     <section className="detail-pane">
-      {p.fillHost && (
-        <div className="detail-pane__fill">
-          <button className="primary" disabled={p.busy} onClick={p.onFill}>
-            {s('fillOn', { host: p.fillHost })}
-          </button>
-        </div>
-      )}
       <ItemDetails
+        headExtra={
+          p.fillHost && (
+            <button className="primary detail-pane__fill" disabled={p.busy} onClick={p.onFill}>
+              <Icon name="wand" size={15} />
+              {s('fillOn', { host: p.fillHost })}
+            </button>
+          )
+        }
         key={entry.item.id}
         item={entry.item}
         where={`${entry.state.org.name} / ${entry.project.name}`}
