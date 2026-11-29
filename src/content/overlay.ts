@@ -18,6 +18,8 @@ export function mountOverlay() {
 
 export const isInsideOverlay = (event: Event) => event.composedPath().includes(host);
 
+export const isOverlayHost = (node: Element) => node === host;
+
 export function h<K extends keyof HTMLElementTagNameMap>(tag: K, className: string, text?: string): HTMLElementTagNameMap[K] {
   const node = document.createElement(tag);
   node.className = className;

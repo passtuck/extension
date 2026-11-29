@@ -1,11 +1,16 @@
 import { isLoginField, visibleRect } from '../shared/fields';
-import { h, mountOverlay, onTrustedClick, layer } from './overlay';
+import { h, isOverlayHost, layer, mountOverlay, onTrustedClick } from './overlay';
 
 const ICON_SIZE = 18;
 const ICON_INSET = 8;
+const OBSTACLE_GAP = 6;
+const OBSTACLE_SCAN = 96;
+const SCAN_STEP = 6;
 const MIN_FIELD_WIDTH = 60;
 
 const icons = new Map<HTMLInputElement, HTMLButtonElement>();
+
+export const hasFieldIcon = (node: EventTarget | null): node is HTMLInputElement => node instanceof HTMLInputElement && icons.has(node);
 
 export function syncFieldIcons(onActivate: (input: HTMLInputElement) => void) {
   for (const [input, icon] of icons) {
@@ -26,14 +31,24 @@ export function syncFieldIcons(onActivate: (input: HTMLInputElement) => void) {
   if (icons.size) mountOverlay();
 }
 
-export function positionFieldIcons(active: HTMLInputElement | null) {
+export function rightInset(input: HTMLInputElement, rect: DOMRect): number {
+  let inset = ICON_INSET;
+  const y = rect.top + rect.height / 2;
+  for (let x = rect.right - 2; x > rect.right - OBSTACLE_SCAN && x > rect.left; x -= SCAN_STEP) {
+    const top = document.elementFromPoint(x, y);
+    if (!top || top === input || top.contains(input) || isOverlayHost(top)) continue;
+    inset = Math.max(inset, rect.right - top.getBoundingClientRect().left + OBSTACLE_GAP);
+  }
+  return inset;
+}
+
+export function positionFieldIcons(shown: HTMLInputElement | null) {
   for (const [input, icon] of icons) {
-    const rect = visibleRect(input);
-    const fits = !!rect && rect.width >= MIN_FIELD_WIDTH;
-    icon.classList.toggle('field-icon--hidden', !fits);
-    icon.classList.toggle('field-icon--active', input === active);
-    if (!fits) continue;
-    icon.style.left = `${rect.right - ICON_SIZE - ICON_INSET}px`;
+    const rect = input === shown ? visibleRect(input) : null;
+    const visible = !!rect && rect.width >= MIN_FIELD_WIDTH;
+    icon.classList.toggle('field-icon--visible', visible);
+    if (!visible) continue;
+    icon.style.left = `${rect.right - ICON_SIZE - rightInset(input, rect)}px`;
     icon.style.top = `${rect.top + (rect.height - ICON_SIZE) / 2}px`;
   }
 }
