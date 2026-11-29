@@ -29,7 +29,11 @@ export function App() {
         })
         .catch(() => setSession(null));
     load();
-    const onChange = (changes: Record<string, chrome.storage.StorageChange>) => 'session' in changes && load();
+    const tokenOf = (v: unknown) => (v as { token?: string } | undefined)?.token;
+    const onChange = (changes: Record<string, chrome.storage.StorageChange>) => {
+      const change = changes.session;
+      if (change && tokenOf(change.newValue) !== tokenOf(change.oldValue)) load();
+    };
     ext.storage.session.onChanged.addListener(onChange);
     return () => ext.storage.session.onChanged.removeListener(onChange);
   }, []);
