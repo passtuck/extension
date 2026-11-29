@@ -4,7 +4,7 @@ import { IconContext } from '../../../app/src/siteIcons';
 import { setThemePref } from '../../../app/src/theme';
 import { ext } from '../shared/browser';
 import { s, setStringsLocale } from '../shared/strings';
-import { loadPrefs, lock, refreshLocale, restore, type VaultSession } from '../vault/session';
+import { loadPrefs, lock, refreshAccount, restore, type VaultSession } from '../vault/session';
 import { LoginView } from './components/LoginView';
 import { VaultView } from './components/VaultView';
 
@@ -27,8 +27,9 @@ export function App() {
         .then((next) => {
           if (next) {
             applyAccountLook(next.locale);
-            refreshLocale(next)
-              .then((locale) => {
+            refreshAccount(next)
+              .then(({ locale, theme }) => {
+                if (theme) setThemePref(theme);
                 if (locale === next.locale) return;
                 applyAccountLook(locale);
                 rerender((n) => n + 1);
