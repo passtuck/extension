@@ -1,0 +1,91 @@
+@use 'mixins' as *;
+
+.vault {
+  display: flex;
+  flex-direction: column;
+  max-height: $popup-max-height;
+
+  &__header {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 12px 12px 10px $gutter;
+    background: var(--panel);
+    border-bottom: 1px solid var(--line);
+  }
+
+  &__lock {
+    margin-left: auto;
+  }
+
+  &__search {
+    position: relative;
+    margin: 12px 12px 4px;
+
+    svg {
+      position: absolute;
+      left: 11px;
+      top: 50%;
+      transform: translateY(-50%);
+      color: var(--text-3);
+      pointer-events: none;
+    }
+
+    input {
+      padding-left: 34px;
+    }
+  }
+
+  &__section {
+    @include caption;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 10px $gutter + 2 6px;
+  }
+
+  &__host {
+    @include ellipsis;
+    color: var(--accent-text);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  &__list {
+    flex: 1;
+    margin: 0;
+    padding: 0 6px 6px;
+    list-style: none;
+    overflow-y: auto;
+  }
+
+  &__empty {
+    padding: 18px 10px;
+    color: var(--text-2);
+    text-align: center;
+  }
+
+  &__footer {
+    display: flex;
+    align-items: center;
+    min-height: 36px;
+    padding: 9px $gutter + 2;
+    border-top: 1px solid var(--line);
+    font-size: 0.8rem;
+  }
+
+  &__account {
+    @include ellipsis;
+    color: var(--text-2);
+  }
+
+  &__status {
+    &--ok {
+      color: var(--ok);
+    }
+
+    &--error {
+      color: var(--danger);
+    }
+  }
+}

@@ -1,12 +1,10 @@
-import { getLocale } from '../../app/src/i18n';
-
 const uk = {
   server: 'Сервер',
   email: 'Email',
   password: 'Майстер-пароль',
-  totp: 'Код 2FA',
   signIn: 'Увійти',
   signingIn: 'Відкриваємо сховище…',
+  signInText: 'Увійдіть, щоб заповнювати паролі на сайтах',
   lock: 'Заблокувати',
   search: 'Пошук записів',
   forSite: 'Для цього сайту',
@@ -16,21 +14,27 @@ const uk = {
   fill: 'Заповнити',
   copy: 'Копіювати пароль',
   copied: 'Пароль скопійовано',
-  filled: 'Заповнено',
   noFields: 'На сторінці не знайдено полів для входу',
   wrongSite: 'Сторінка змінилась. Відкрийте розширення ще раз.',
   loading: 'Завантаження…',
   insecureServer: 'Сервер має працювати через https:// (http:// дозволено лише для localhost).',
   needTotp: 'Введіть код із застосунку автентифікації',
+  back: 'Назад',
+  locked: 'Сховище заблоковано',
+  lockedText: 'Натисніть значок Passtuck на панелі браузера, щоб увійти.',
+  open: 'Відкрити Passtuck',
+  noItemsHere: 'Для цього сайту записів немає',
+  failed: 'Не вдалося заповнити',
+  reloadPage: 'Оновіть сторінку й спробуйте ще раз.',
 };
 
 const en: typeof uk = {
   server: 'Server',
   email: 'Email',
   password: 'Master password',
-  totp: '2FA code',
   signIn: 'Sign in',
   signingIn: 'Opening the vault…',
+  signInText: 'Sign in to fill passwords on websites',
   lock: 'Lock',
   search: 'Search items',
   forSite: 'For this site',
@@ -40,15 +44,23 @@ const en: typeof uk = {
   fill: 'Fill',
   copy: 'Copy password',
   copied: 'Password copied',
-  filled: 'Filled',
   noFields: 'No login fields found on this page',
   wrongSite: 'The page changed. Open the extension again.',
   loading: 'Loading…',
   insecureServer: 'The server must use https:// (http:// is allowed only for localhost).',
   needTotp: 'Enter the code from your authenticator app',
+  back: 'Back',
+  locked: 'Vault is locked',
+  lockedText: 'Click the Passtuck icon in the browser toolbar to sign in.',
+  open: 'Open Passtuck',
+  noItemsHere: 'No items for this site',
+  failed: 'Could not fill',
+  reloadPage: 'Reload the page and try again.',
 };
 
+const lang = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase().split('-')[0]).find((l) => l === 'uk' || l === 'en');
+const dict = lang === 'uk' ? uk : en;
+
 export function s(key: keyof typeof uk, params: Record<string, string> = {}): string {
-  const text = (getLocale() === 'uk' ? uk : en)[key];
-  return text.replace(/\{(\w+)\}/g, (_, k: string) => params[k] ?? '');
+  return dict[key].replace(/\{(\w+)\}/g, (_, k: string) => params[k] ?? '');
 }

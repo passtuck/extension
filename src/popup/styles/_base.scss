@@ -1,0 +1,18 @@
+@use 'mixins' as *;
+
+html,
+body,
+#root {
+  height: auto;
+}
+
+body {
+  width: $popup-width;
+  min-height: 160px;
+  font-size: 14px;
+}
+
+.popup-loading {
+  padding: 16px;
+  color: var(--text-2);
+}

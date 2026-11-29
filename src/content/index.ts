@@ -1,0 +1,50 @@
+import { ext } from '../shared/browser';
+import type { FillResult, TabRequest } from '../shared/messages';
+import { positionFieldIcons, syncFieldIcons } from './field-icons';
+import { fillCredentials } from './fill';
+import { closeMenu, menuInput, openMenu, positionMenu } from './menu';
+import { isInsideOverlay } from './overlay';
+
+const RESCAN_DELAY_MS = 250;
+
+let frame = 0;
+function schedulePosition() {
+  if (frame) return;
+  frame = requestAnimationFrame(() => {
+    frame = 0;
+    positionFieldIcons(menuInput());
+    positionMenu();
+  });
+}
+
+function toggleMenu(input: HTMLInputElement) {
+  if (menuInput() === input) closeMenu();
+  else openMenu(input);
+  schedulePosition();
+}
+
+function rescan() {
+  syncFieldIcons(toggleMenu);
+  schedulePosition();
+}
+
+let rescanTimer = 0;
+new MutationObserver(() => {
+  clearTimeout(rescanTimer);
+  rescanTimer = window.setTimeout(rescan, RESCAN_DELAY_MS);
+}).observe(document.documentElement, { childList: true, subtree: true, attributes: true, attributeFilter: ['type', 'style', 'class', 'hidden'] });
+
+document.addEventListener('mousedown', (e) => !isInsideOverlay(e) && closeMenu(), true);
+document.addEventListener('keydown', (e) => e.key === 'Escape' && closeMenu(), true);
+document.addEventListener('focusin', schedulePosition, true);
+window.addEventListener('scroll', schedulePosition, { capture: true, passive: true });
+window.addEventListener('resize', schedulePosition, { passive: true });
+
+ext.runtime.onMessage.addListener((request: TabRequest, sender, reply: (r: FillResult) => void) => {
+  if (sender.id !== ext.runtime.id || sender.tab || request.type !== 'fill-credentials') return false;
+  if (window !== window.top) return false;
+  reply(fillCredentials(request.host, request));
+  return false;
+});
+
+rescan();

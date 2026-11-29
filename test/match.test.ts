@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { hostMatches, hostOf } from '../src/match';
+import { hostMatches, hostOf } from '../src/shared/match';
 
 describe('site matching', () => {
   it('normalizes item urls', () => {

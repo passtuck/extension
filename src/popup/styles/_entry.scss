@@ -1,0 +1,36 @@
+@use 'mixins' as *;
+
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 7px 8px;
+  border-radius: var(--r);
+  transition: background 0.12s var(--ease);
+
+  &:hover {
+    background: var(--raise);
+  }
+
+  &__info {
+    display: grid;
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__name {
+    @include ellipsis;
+    font-weight: 600;
+  }
+
+  &__subtitle {
+    @include ellipsis;
+    color: var(--text-2);
+    font-size: 0.85em;
+  }
+
+  &__fill {
+    padding: 5px 12px;
+    font-size: 0.85rem;
+  }
+}

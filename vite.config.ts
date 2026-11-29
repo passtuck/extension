@@ -13,6 +13,9 @@ export default defineConfig({
     target: 'es2022',
     sourcemap: false,
     modulePreload: false,
-    rollupOptions: { input: 'popup.html' },
+    rollupOptions: {
+      input: { popup: 'popup.html', background: 'src/background/index.ts' },
+      output: { entryFileNames: (chunk) => (chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js') },
+    },
   },
 });

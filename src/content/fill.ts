@@ -1,0 +1,37 @@
+import { hostMatches } from '../shared/match';
+import { isEditable, isOneTimeCode, isPassword, isTextual, isUsername, visibleRect } from '../shared/fields';
+import type { Credentials, FillResult } from '../shared/messages';
+
+const valueSetter = Object.getOwnPropertyDescriptor(HTMLInputElement.prototype, 'value')!.set!;
+
+function typeInto(input: HTMLInputElement, value: string) {
+  input.focus();
+  valueSetter.call(input, value);
+  input.dispatchEvent(new Event('input', { bubbles: true }));
+  input.dispatchEvent(new Event('change', { bubbles: true }));
+}
+
+export function fillCredentials(itemHost: string, { username, password, code }: Credentials): FillResult {
+  const pageHost = location.hostname.toLowerCase().replace(/^www\./, '');
+  if (!/^https?:$/.test(location.protocol) || !hostMatches(itemHost, pageHost)) return { ok: false, filled: 0 };
+
+  const inputs = [...document.querySelectorAll('input')].filter((i) => isEditable(i) && visibleRect(i));
+  const used = new Set<HTMLInputElement>();
+  const put = (input: HTMLInputElement | undefined, value: string) => {
+    if (!input || !value || used.has(input)) return;
+    typeInto(input, value);
+    used.add(input);
+  };
+
+  const passwordField = inputs.find(isPassword);
+  if (passwordField) {
+    put(passwordField, password);
+    const scope = passwordField.form ? inputs.filter((i) => i.form === passwordField.form) : inputs;
+    const before = scope.slice(0, scope.indexOf(passwordField)).filter((i) => isTextual(i) && !isOneTimeCode(i));
+    put(before.find(isUsername) ?? before.at(-1), username);
+  } else {
+    put(inputs.find((i) => isUsername(i) && !isOneTimeCode(i)), username);
+  }
+  put(inputs.find(isOneTimeCode), code);
+  return { ok: true, filled: used.size };
+}
