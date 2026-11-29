@@ -21,7 +21,7 @@ const TOAST_MS = 2600;
 
 export function VaultView({ session, onLock }: { session: VaultSession; onLock: () => void }) {
   const tab = useActiveTab();
-  const { vault, error, reload, setVault } = useVault(session, onLock);
+  const { vault, error, offline, reload, setVault } = useVault(session, onLock);
   const [filters, setFilters] = useState<Filters>(initialFilters);
   const [selectedId, setSelectedId] = useState<string | null>(null);
   const [mode, setMode] = useState<Mode>({ kind: 'view' });
@@ -108,7 +108,8 @@ export function VaultView({ session, onLock }: { session: VaultSession; onLock: 
         folders={folders}
         folder={filters.folder}
         query={filters.query}
-        canCreate={creatable.length > 0}
+        canCreate={creatable.length > 0 && !offline}
+        offline={offline}
         onFolder={(folder) => setFilters({ ...filters, folder })}
         onQuery={(query) => setFilters({ ...filters, query })}
         onCreate={create}
@@ -144,6 +145,7 @@ export function VaultView({ session, onLock }: { session: VaultSession; onLock: 
               creatable={creatable}
               knownTags={knownTags}
               busy={busy}
+              readOnly={offline}
               onMode={setMode}
               onFill={() => selected && fill(selected)}
               onEdit={() => selected && edit(selected)}

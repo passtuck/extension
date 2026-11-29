@@ -1,12 +1,30 @@
 import { fromB64, importPrivateKey, type KdfParams } from '../../../app/src/core/index.js';
 import { api, setApiBase, UserError } from '../../../app/src/api';
 import type { LinkPayload } from '../../../app/src/extensionLink';
+import { enableOfflineCache } from '../../../app/src/offline';
 import type { Session } from '../../../app/src/session';
 import type { ThemePref } from '../../../app/src/theme';
 import { ext } from '../shared/browser';
 import { s } from '../shared/strings';
 
 const AUTO_LOCK_MS = 15 * 60 * 1000;
+const CACHE_PREFIX = 'offline:';
+
+const offlineStore = {
+  async get(key: string) {
+    const k = CACHE_PREFIX + key;
+    return ((await ext.storage.session.get(k)) as Record<string, unknown>)[k];
+  },
+  async set(key: string, value: unknown) {
+    await ext.storage.session.set({ [CACHE_PREFIX + key]: value });
+  },
+};
+
+async function clearOfflineCache() {
+  const all = (await ext.storage.session.get(null)) as Record<string, unknown>;
+  const keys = Object.keys(all).filter((k) => k.startsWith(CACHE_PREFIX));
+  if (keys.length) await ext.storage.session.remove(keys);
+}
 const DEFAULT_SERVER = 'http://localhost:8080';
 
 interface StoredSession {
@@ -86,6 +104,7 @@ export async function restore(): Promise<VaultSession | null> {
   }
   await ext.storage.session.set({ session: { ...stored, lastUsed: Date.now() } });
   setApiBase(stored.server);
+  enableOfflineCache(offlineStore, stored.userId);
   const { privateKey, lastUsed, ...rest } = stored;
   return { ...rest, privateKey: await importPrivateKey(fromB64(privateKey)) };
 }
@@ -93,6 +112,7 @@ export async function restore(): Promise<VaultSession | null> {
 export async function lock(): Promise<void> {
   const stored = await readStored();
   await ext.storage.session.remove('session');
+  await clearOfflineCache();
   if (!stored) return;
   setApiBase(stored.server);
   await api.logout(stored.token).catch(() => {});

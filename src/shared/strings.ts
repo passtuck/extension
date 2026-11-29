@@ -65,6 +65,8 @@ const uk = {
   sort: 'Сортування',
   settings: 'Налаштування',
   generate: 'Згенерувати надійний пароль',
+  offlineHint: 'Сервер недоступний. Показано збережену копію; зміни недоступні.',
+  offline: 'Офлайн',
 };
 
 const en: typeof uk = {
@@ -134,6 +136,8 @@ const en: typeof uk = {
   sort: 'Sort',
   settings: 'Settings',
   generate: 'Generate a strong password',
+  offlineHint: 'The server is unreachable. Showing the saved copy; changes are unavailable.',
+  offline: 'Offline',
 };
 
 const browserLang = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase().split('-')[0]).find((l) => l === 'uk' || l === 'en');

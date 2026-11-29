@@ -13,6 +13,7 @@ interface Props {
   folder: string;
   query: string;
   canCreate: boolean;
+  offline: boolean;
   onFolder: (id: string) => void;
   onQuery: (q: string) => void;
   onCreate: (type: ItemType) => void;
@@ -20,7 +21,7 @@ interface Props {
   onLock: () => void;
 }
 
-export function TopBar({ email, folders, folder, query, canCreate, onFolder, onQuery, onCreate, onOpenWeb, onLock }: Props) {
+export function TopBar({ email, folders, folder, query, canCreate, offline, onFolder, onQuery, onCreate, onOpenWeb, onLock }: Props) {
   const multiOrg = new Set(folders.map((f) => f.state.org.id)).size > 1;
   return (
     <header className="top-bar">
@@ -39,6 +40,12 @@ export function TopBar({ email, folders, folder, query, canCreate, onFolder, onQ
         <Icon name="search" size={16} />
         <input type="search" autoFocus placeholder={s('search')} value={query} onChange={(e) => onQuery(e.target.value)} />
       </div>
+      {offline && (
+        <span className="top-bar__offline" title={s('offlineHint')}>
+          <Icon name="alert" size={13} />
+          {s('offline')}
+        </span>
+      )}
       <CreateMenu disabled={!canCreate} onCreate={onCreate} />
     </header>
   );

@@ -19,6 +19,7 @@ interface Props {
   creatable: Folder[];
   knownTags: string[];
   busy: boolean;
+  readOnly: boolean;
   onMode: (mode: Mode) => void;
   onFill: () => void;
   onEdit: () => void;
@@ -84,10 +85,10 @@ export function DetailPane(p: Props) {
         onEvent={(action, field) => api.itemEvent(p.session.token, entry.item.id, { action, field }).catch(() => {})}
         onBack={() => {}}
         onCopy={p.onCopy}
-        onEdit={can(entry, 'edit') ? p.onEdit : undefined}
-        onDelete={can(entry, 'delete') ? p.onDelete : undefined}
+        onEdit={!p.readOnly && can(entry, 'edit') ? p.onEdit : undefined}
+        onDelete={!p.readOnly && can(entry, 'delete') ? p.onDelete : undefined}
         favorite={p.favorite}
-        onFavorite={p.onFavorite}
+        onFavorite={p.readOnly ? undefined : p.onFavorite}
         pending={entry.item.pending ?? null}
       />
     </section>
