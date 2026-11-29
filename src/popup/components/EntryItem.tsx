@@ -1,35 +1,34 @@
 import { EntryIcon } from '../../../../app/src/components/CardVisual';
 import { Icon } from '../../../../app/src/components/Icon';
 import { s } from '../../shared/strings';
-import { entryName, entrySubtitle, hasPassword, type Entry } from '../../vault/entries';
+import { entryName, entrySubtitle, type Entry } from '../../vault/entries';
 
 interface Props {
   entry: Entry;
+  selected: boolean;
+  favorite: boolean;
   canFill: boolean;
   disabled: boolean;
-  onOpen: () => void;
+  onSelect: () => void;
   onFill: () => void;
-  onCopy: () => void;
 }
 
-export function EntryItem({ entry, canFill, disabled, onOpen, onFill, onCopy }: Props) {
+export function EntryItem({ entry, selected, favorite, canFill, disabled, onSelect, onFill }: Props) {
   return (
-    <li className="entry">
-      <button className="entry__main" onClick={onOpen}>
+    <li className={`entry${selected ? ' entry--selected' : ''}`}>
+      <button className="entry__main" onClick={onSelect} aria-current={selected || undefined}>
         <EntryIcon meta={entry.item.meta} />
         <span className="entry__info">
-          <span className="entry__name">{entryName(entry)}</span>
+          <span className="entry__name">
+            {entryName(entry)}
+            {favorite && <Icon name="star" size={12} filled />}
+          </span>
           <span className="entry__subtitle">{entrySubtitle(entry)}</span>
         </span>
       </button>
       {canFill && (
         <button className="primary entry__fill" disabled={disabled} onClick={onFill}>
           {s('fill')}
-        </button>
-      )}
-      {hasPassword(entry) && (
-        <button className="icon-button" disabled={disabled} onClick={onCopy} title={s('copy')} aria-label={s('copy')}>
-          <Icon name="copy" size={16} />
         </button>
       )}
     </li>

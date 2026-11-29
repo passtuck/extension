@@ -77,7 +77,7 @@ export async function offer(session: Session, tabId: number): Promise<SaveOffer 
     host: c.host,
     username: c.username,
     locale: session.locale,
-    folders: folders.map((f) => ({ id: f.project.id, name: f.project.name, org: f.orgName })),
+    folders: folders.map((f) => ({ id: f.project.id, name: f.project.name, org: f.state.org.name })),
     folderId: folders.find((f) => f.project.id === saveFolder)?.project.id ?? folders[0]?.project.id ?? null,
   };
 }

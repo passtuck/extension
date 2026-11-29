@@ -1,15 +1,13 @@
 .login {
   display: grid;
-  gap: 12px;
-  padding: 22px 20px 20px;
-  background: var(--panel);
+  gap: 14px;
+  width: 400px;
+  margin: 0 auto;
+  padding: 40px 20px;
 
   &__brand {
     display: flex;
-    align-items: center;
     justify-content: center;
-    gap: 10px;
-    margin-bottom: 2px;
   }
 
   &__lead {
@@ -22,41 +20,31 @@
     gap: 6px;
   }
 
-  &__code {
-    font-size: 1.4rem;
-    letter-spacing: 0.4em;
-    text-align: center;
+  &__server {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    padding: 9px 12px;
+    border: 1px solid var(--line);
+    border-radius: var(--r);
+    background: var(--raise);
+    color: var(--text-2);
+    font-size: 0.85rem;
   }
 
-  &__back {
-    justify-self: center;
+  &__server-url {
+    flex: 1;
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--text);
   }
-}
 
-.login__server {
-  display: flex;
-  align-items: center;
-  gap: 8px;
-  padding: 9px 12px;
-  border: 1px solid var(--line);
-  border-radius: var(--r);
-  background: var(--raise);
-  color: var(--text-2);
-  font-size: 0.85rem;
-}
-
-.login__server-url {
-  flex: 1;
-  min-width: 0;
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
-  color: var(--text);
-}
-
-.login__submit {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
+  &__submit {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 8px;
+  }
 }

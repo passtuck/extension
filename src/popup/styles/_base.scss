@@ -12,7 +12,15 @@ body {
   font-size: 14px;
 }
 
+body:has(.vault) {
+  height: $popup-height;
+}
+
 .popup-loading {
   padding: 16px;
   color: var(--text-2);
+}
+
+.toast--error {
+  color: var(--danger);
 }

@@ -1,0 +1,38 @@
+@use 'mixins' as *;
+
+.detail-pane {
+  min-height: 0;
+  overflow-y: auto;
+
+  &--empty {
+    display: grid;
+    place-content: center;
+    justify-items: center;
+    gap: 10px;
+    color: var(--text-3);
+  }
+
+  &__fill {
+    padding: 14px 20px 0;
+
+    .primary {
+      width: 100%;
+    }
+  }
+
+  &__folder {
+    padding: 14px 20px 0;
+  }
+
+  .detail {
+    padding: 16px 20px 22px;
+  }
+
+  .detail-head {
+    margin-bottom: 1rem;
+  }
+
+  .detail-title h2 {
+    font-size: 1.15rem;
+  }
+}

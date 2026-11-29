@@ -1,0 +1,58 @@
+@use 'mixins' as *;
+
+.item-list {
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+  border-right: 1px solid var(--line);
+
+  &__toolbar {
+    display: flex;
+    gap: 6px;
+    padding: 10px 10px 6px;
+  }
+
+  &__type {
+    flex: 1;
+    min-width: 0;
+  }
+
+  &__sort {
+    flex: none;
+    width: 130px;
+  }
+
+  &__scroll {
+    flex: 1;
+    min-height: 0;
+    overflow-y: auto;
+    padding-bottom: 8px;
+  }
+
+  &__group {
+    @include caption;
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    padding: 12px $gutter 4px;
+  }
+
+  &__host {
+    @include ellipsis;
+    color: var(--accent-text);
+    text-transform: none;
+    letter-spacing: 0;
+  }
+
+  &__items {
+    margin: 0;
+    padding: 0 6px;
+    list-style: none;
+  }
+
+  &__empty {
+    padding: 24px $gutter;
+    color: var(--text-2);
+    text-align: center;
+  }
+}

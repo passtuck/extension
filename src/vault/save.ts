@@ -1,14 +1,8 @@
 import { splitFields, type ItemMeta, type ItemSecret } from '../../../app/src/core/index.js';
-import { api } from '../../../app/src/api';
 import { passwordStrength } from '../../../app/src/components/StrengthMeter';
 import type { Session } from '../../../app/src/session';
-import { loadOrg, revealSecret, saveItem, type ProjectNode } from '../../../app/src/workspace';
-import type { Entry } from './entries';
-
-export interface Folder {
-  project: ProjectNode;
-  orgName: string;
-}
+import { revealSecret, saveItem, type ProjectNode } from '../../../app/src/workspace';
+import { can, loadFolders, type Entry, type Folder } from './entries';
 
 export interface NewLogin {
   origin: string;
@@ -18,14 +12,7 @@ export interface NewLogin {
 }
 
 export async function writableFolders(session: Session): Promise<Folder[]> {
-  const orgs = (await api.orgs(session.token)).filter((o) => o.status === 'active' && o.orgKey);
-  const perOrg = await Promise.all(
-    orgs.map(async (org) => {
-      const state = await loadOrg(session, org);
-      return state.projects.filter((p) => p.key && p.perms.includes('create')).map((project) => ({ project, orgName: org.name }));
-    }),
-  );
-  return perOrg.flat();
+  return (await loadFolders(session)).filter((f) => can(f, 'create'));
 }
 
 function strengthOf(password: string): ItemMeta['strength'] {

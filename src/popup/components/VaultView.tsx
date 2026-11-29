@@ -1,95 +1,164 @@
-import { useState } from 'react';
+import { useMemo, useState } from 'react';
+import type { ItemType } from '../../../../app/src/core/index.js';
 import { ApiError, errorMessage } from '../../../../app/src/api';
+import { confirmAction, ConfirmHost } from '../../../../app/src/components/Confirm';
+import type { EditorValue } from '../../../../app/src/components/ItemEditor';
+import { t } from '../../../../app/src/i18n';
 import { ext } from '../../shared/browser';
 import { hostMatches } from '../../shared/match';
 import { s } from '../../shared/strings';
-import { canFill, type Entry } from '../../vault/entries';
+import { can, canFill, type Entry } from '../../vault/entries';
 import type { VaultSession } from '../../vault/session';
-import { copyPassword, copyText, fillTab } from '../actions';
-import { applyFilters, initialFilters, isDefault, suggestedFor, type Filters } from '../filters';
+import { blankValue, copyText, deleteEntry, editorValueOf, fillTab, saveValue, setFavorite } from '../actions';
+import { ALL_FOLDERS, applyFilters, initialFilters, isDefault, suggestedFor, type Filters } from '../filters';
 import { useActiveTab } from '../hooks/useActiveTab';
-import { useEntries } from '../hooks/useEntries';
-import { EntryList } from './EntryList';
-import { FilterBar } from './FilterBar';
-import { ItemScreen } from './ItemScreen';
-import { VaultHeader } from './VaultHeader';
+import { useVault } from '../hooks/useVault';
+import { DetailPane, type Mode } from './DetailPane';
+import { ItemList } from './ItemList';
+import { TopBar } from './TopBar';
 
-type Status = { text: string; error: boolean } | null;
+const TOAST_MS = 2600;
 
 export function VaultView({ session, onLock }: { session: VaultSession; onLock: () => void }) {
   const tab = useActiveTab();
-  const { entries, error } = useEntries(session, onLock);
+  const { vault, error, reload, setVault } = useVault(session, onLock);
   const [filters, setFilters] = useState<Filters>(initialFilters);
-  const [openId, setOpenId] = useState<string | null>(null);
-  const [status, setStatus] = useState<Status>(null);
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [mode, setMode] = useState<Mode>({ kind: 'view' });
+  const [toast, setToast] = useState<{ text: string; error?: boolean } | null>(null);
   const [busy, setBusy] = useState(false);
 
+  const entries = vault?.entries ?? [];
+  const folders = vault?.folders ?? [];
+  const creatable = folders.filter((f) => can(f, 'create'));
+  const scope = useMemo(() => (filters.folder === ALL_FOLDERS ? entries : entries.filter((e) => e.project.id === filters.folder)), [entries, filters.folder]);
+  const shown = useMemo(() => applyFilters(entries, filters), [entries, filters]);
+  const suggested = useMemo(() => (isDefault(filters) ? suggestedFor(entries, tab.host) : []), [entries, filters, tab.host]);
+  const selected = entries.find((e) => e.item.id === selectedId) ?? (mode.kind === 'view' && !selectedId ? (suggested[0] ?? shown[0] ?? null) : null);
+  const knownTags = useMemo(() => [...new Set(entries.flatMap((e) => e.item.meta.tags ?? []))].sort(), [entries]);
   const fillableHere = (e: Entry) => tab.tabId !== null && canFill(e) && hostMatches(e.host, tab.host);
 
-  async function run(action: () => Promise<string | null>, closeOnSuccess: boolean) {
+  function flash(text: string, isError = false) {
+    setToast({ text, error: isError });
+    window.setTimeout(() => setToast((cur) => (cur?.text === text ? null : cur)), TOAST_MS);
+  }
+
+  async function run(action: () => Promise<void>) {
     setBusy(true);
-    setStatus(null);
     try {
-      const message = await action();
-      if (message === null && closeOnSuccess) window.close();
-      else if (message) setStatus({ text: message, error: closeOnSuccess });
+      await action();
     } catch (err) {
       if (err instanceof ApiError && err.status === 401) return onLock();
-      setStatus({ text: errorMessage(err), error: true });
+      flash(errorMessage(err), true);
     } finally {
       setBusy(false);
     }
   }
 
-  const fill = (e: Entry) => run(() => fillTab(session, e, tab.tabId!), true);
-  const copy = (e: Entry) => run(() => copyPassword(session, e), false);
-  const opened = entries?.find((e) => e.item.id === openId) ?? null;
-  const shownStatus: Status = status ?? (error ? { text: error, error: true } : null);
+  const fill = (e: Entry) =>
+    run(async () => {
+      const problem = await fillTab(session, e, tab.tabId!);
+      if (problem) flash(problem, true);
+      else window.close();
+    });
 
-  function body() {
-    if (!entries) return !error && <p className="vault__note">{s('loading')}</p>;
-    if (opened) {
-      return (
-        <ItemScreen
-          session={session}
-          entry={opened}
-          fillHost={fillableHere(opened) ? tab.host : null}
-          busy={busy}
-          onBack={() => setOpenId(null)}
-          onFill={() => fill(opened)}
-          onCopy={(text, label) => run(() => copyText(text, label), false)}
-        />
-      );
-    }
-    if (!entries.length) return <p className="vault__note">{s('empty')}</p>;
-    const listProps = { busy, canFill: fillableHere, onOpen: (e: Entry) => setOpenId(e.item.id), onFill: fill, onCopy: copy };
-    const filtered = applyFilters(entries, filters);
-    const suggested = isDefault(filters) ? suggestedFor(entries, tab.host) : [];
-    const rest = filtered.filter((e) => !suggested.includes(e));
-    return (
-      <>
-        <FilterBar entries={entries} filters={filters} onChange={setFilters} />
-        <div className="vault__lists">
-          {isDefault(filters) && tab.host && (
-            <EntryList title={s('forSite')} hint={tab.host} entries={suggested} empty={s('nothingForSite', { host: tab.host })} {...listProps} />
-          )}
-          <EntryList title={s('all')} entries={rest} empty={suggested.length ? undefined : s('nothing')} {...listProps} />
-        </div>
-      </>
-    );
-  }
+  const create = (type: ItemType) => {
+    const preferred = creatable.find((f) => f.project.id === filters.folder) ?? creatable[0];
+    if (preferred) setMode({ kind: 'new', value: blankValue(type), folderId: preferred.project.id });
+  };
+
+  const edit = (e: Entry) => run(async () => setMode({ kind: 'edit', value: await editorValueOf(session, e) }));
+
+  const save = (value: EditorValue, rotated: boolean) =>
+    run(async () => {
+      const isNew = mode.kind === 'new';
+      const folder = isNew ? creatable.find((f) => f.project.id === (mode as Extract<Mode, { kind: 'new' }>).folderId) : selected;
+      if (!folder) return;
+      const pending = await saveValue(session, folder, value, isNew, rotated);
+      setMode({ kind: 'view' });
+      await reload();
+      if (!(pending && isNew)) setSelectedId(value.id);
+      flash(pending ? s('sentForApproval') : s('savedItem'));
+    });
+
+  const remove = (e: Entry) =>
+    run(async () => {
+      if (!(await confirmAction(t('project.deleteItemText', { name: e.item.meta.name }), { title: t('project.deleteItemTitle') }))) return;
+      const pending = await deleteEntry(session, e);
+      if (!pending) setSelectedId(null);
+      await reload();
+      flash(pending ? s('sentForApproval') : s('deletedItem'));
+    });
+
+  const toggleFavorite = (e: Entry) =>
+    run(async () => {
+      const on = !vault!.favorites.has(e.item.id);
+      await setFavorite(session, e, on);
+      const favorites = new Set(vault!.favorites);
+      if (on) favorites.add(e.item.id);
+      else favorites.delete(e.item.id);
+      setVault({ ...vault!, favorites });
+      flash(on ? s('favoriteAdded') : s('favoriteRemoved'));
+    });
 
   return (
     <div className="vault">
-      <VaultHeader onOpenWeb={() => ext.tabs.create({ url: session.server })} onLock={onLock} />
-      {body()}
-      <footer className="vault__footer">
-        {shownStatus ? (
-          <span className={`vault__status vault__status--${shownStatus.error ? 'error' : 'ok'}`}>{shownStatus.text}</span>
+      <TopBar
+        email={session.email}
+        folders={folders}
+        folder={filters.folder}
+        query={filters.query}
+        canCreate={creatable.length > 0}
+        onFolder={(folder) => setFilters({ ...filters, folder })}
+        onQuery={(query) => setFilters({ ...filters, query })}
+        onCreate={create}
+        onOpenWeb={() => ext.tabs.create({ url: session.server })}
+        onLock={onLock}
+      />
+      <div className="vault__body">
+        {vault ? (
+          <>
+            <ItemList
+              scope={scope}
+              shown={shown}
+              suggested={suggested}
+              host={tab.host}
+              filters={filters}
+              selectedId={mode.kind === 'view' ? (selected?.item.id ?? null) : null}
+              favorites={vault.favorites}
+              busy={busy}
+              canFill={fillableHere}
+              onFilters={setFilters}
+              onSelect={(e) => {
+                setMode({ kind: 'view' });
+                setSelectedId(e.item.id);
+              }}
+              onFill={fill}
+            />
+            <DetailPane
+              session={session}
+              mode={mode}
+              entry={selected}
+              favorite={!!selected && vault.favorites.has(selected.item.id)}
+              fillHost={selected && fillableHere(selected) ? tab.host : null}
+              creatable={creatable}
+              knownTags={knownTags}
+              busy={busy}
+              onMode={setMode}
+              onFill={() => selected && fill(selected)}
+              onEdit={() => selected && edit(selected)}
+              onDelete={() => selected && remove(selected)}
+              onFavorite={() => selected && toggleFavorite(selected)}
+              onSave={save}
+              onCopy={(text, label) => run(async () => flash(await copyText(text, label)))}
+            />
+          </>
         ) : (
-          <span className="vault__account">{session.email}</span>
+          <p className="vault__note">{error ?? s('loading')}</p>
         )}
-      </footer>
+      </div>
+      {toast && <div className={`toast${toast.error ? ' toast--error' : ''}`}>{toast.text}</div>}
+      <ConfirmHost />
     </div>
   );
 }

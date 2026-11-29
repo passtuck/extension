@@ -1,5 +1,6 @@
-$popup-width: 400px;
-$popup-max-height: 600px;
+$popup-width: 800px;
+$popup-height: 600px;
+$list-width: 330px;
 $gutter: 14px;
 
 @mixin ellipsis {
@@ -11,6 +12,26 @@ $gutter: 14px;
 
 @mixin caption {
   font-size: 0.7rem;
+  font-weight: 600;
   text-transform: uppercase;
-  letter-spacing: 0.04em;
+  letter-spacing: 0.05em;
+  color: var(--text-3);
+}
+
+@mixin bare-button {
+  height: auto;
+  border: 0;
+  background: none;
+  color: inherit;
+  font-weight: 400;
+  text-align: left;
+  white-space: normal;
+
+  &:hover:not(:disabled) {
+    background: none;
+  }
+
+  &:active:not(:disabled) {
+    transform: none;
+  }
 }
