@@ -7,7 +7,6 @@ const inputs = () => [...document.querySelectorAll('input')];
 const values = () => inputs().map((i) => i.value);
 
 beforeEach(() => {
-  window.happyDOM.setURL('https://github.com/login');
   HTMLElement.prototype.getBoundingClientRect = function () {
     return { width: 200, height: 32, top: 0, left: 0, right: 200, bottom: 32, x: 0, y: 0, toJSON() {} } as DOMRect;
   };

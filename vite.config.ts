@@ -9,7 +9,7 @@ export default defineConfig({
   plugins: [react()],
   define: { __APP_VERSION__: JSON.stringify(pkg.version) },
   resolve: { dedupe: ['react', 'react-dom', 'hash-wasm'] },
-  test: { environment: 'happy-dom' },
+  test: { environment: 'happy-dom', environmentOptions: { happyDOM: { url: 'https://github.com/login' } } },
   build: {
     target: 'es2022',
     sourcemap: false,
