@@ -2,6 +2,7 @@ import { ext } from '../shared/browser';
 import { visibleRect } from '../shared/fields';
 import type { BackgroundRequest, FillReply, InlineItem, ListReply } from '../shared/messages';
 import { s, setStringsLocale } from '../shared/strings';
+import { rememberFilled } from './capture';
 import { fillCredentials } from './fill';
 import { h, layer, onTrustedClick } from './overlay';
 
@@ -61,7 +62,9 @@ function itemView(item: InlineItem) {
 async function fill(id: string) {
   const reply = await send<FillReply>({ type: 'fill', id });
   closeMenu();
-  if (reply?.ok) fillCredentials(reply.host, reply);
+  if (!reply?.ok) return;
+  rememberFilled(reply);
+  fillCredentials(reply.host, reply);
 }
 
 export async function openMenu(input: HTMLInputElement) {

@@ -29,6 +29,7 @@ export interface Prefs {
   server: string;
   theme?: ThemePref;
   locale?: string | null;
+  saveFolder?: string;
 }
 
 export async function loadPrefs(): Promise<Prefs> {

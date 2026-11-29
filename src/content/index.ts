@@ -3,10 +3,13 @@ import type { FillResult, TabRequest } from '../shared/messages';
 import { positionFieldIcons, syncFieldIcons } from './field-icons';
 import { fillCredentials } from './fill';
 import { closeMenu, menuInput, openMenu, positionMenu } from './menu';
+import { rememberFilled, watchSubmissions } from './capture';
 import { forwardLinkRequest } from './link-bridge';
 import { isInsideOverlay } from './overlay';
+import { checkSaveOffer } from './save-prompt';
 
 const RESCAN_DELAY_MS = 250;
+const OFFER_DELAY_MS = 800;
 
 let frame = 0;
 function schedulePosition() {
@@ -43,7 +46,10 @@ window.addEventListener('resize', schedulePosition, { passive: true });
 
 ext.runtime.onMessage.addListener((request: TabRequest, sender, reply: (r: FillResult | boolean) => void) => {
   if (sender.id !== ext.runtime.id || sender.tab || window !== window.top) return false;
-  if (request.type === 'fill-credentials') reply(fillCredentials(request.host, request));
+  if (request.type === 'fill-credentials') {
+    rememberFilled(request);
+    reply(fillCredentials(request.host, request));
+  }
   if (request.type === 'link-request') {
     forwardLinkRequest(request.request);
     reply(true);
@@ -51,4 +57,7 @@ ext.runtime.onMessage.addListener((request: TabRequest, sender, reply: (r: FillR
   return false;
 });
 
+watchSubmissions(() => setTimeout(checkSaveOffer, OFFER_DELAY_MS));
+
 rescan();
+checkSaveOffer();

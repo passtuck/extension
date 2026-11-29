@@ -5,19 +5,25 @@ import type { BackgroundRequest, FillReply, ListReply } from '../shared/messages
 import { canFill, entryName, entrySubtitle, revealCredentials } from '../vault/entries';
 import { lock, restore } from '../vault/session';
 import { cachedEntries, clearEntries } from './entries-cache';
+import { capture, decide, hasCapture, offer } from './captures';
 import { completeLink, startLink } from './link';
 
 async function fromPage(request: BackgroundRequest, sender: chrome.runtime.MessageSender): Promise<unknown> {
   if (request.type === 'open-popup') return ext.action.openPopup().catch(() => null);
   if (request.type === 'link-complete') return completeLink(request.response, sender.url!, sender.tab?.id);
-  if (request.type !== 'list' && request.type !== 'fill') return null;
+  if (request.type === 'capture') return capture(sender.tab!.id!, sender.url!, request.username, request.password);
+  if (request.type === 'link-start') return null;
+  if (request.type === 'save-offer' && (sender.frameId !== 0 || !(await hasCapture(sender.tab!.id!)))) return null;
 
   const session = await restore();
   if (!session) {
     clearEntries();
-    return request.type === 'list' ? ({ locked: true } satisfies ListReply) : ({ ok: false } satisfies FillReply);
+    if (request.type === 'list') return { locked: true } satisfies ListReply;
+    return request.type === 'fill' ? ({ ok: false } satisfies FillReply) : null;
   }
   try {
+    if (request.type === 'save-offer') return offer(session, sender.tab!.id!);
+    if (request.type === 'save-decide') return decide(session, sender.tab!.id!, request.id, request.save, request.folderId);
     const frameHost = hostOf(sender.url!);
     const matching = (await cachedEntries(session)).filter((e) => canFill(e) && hostMatches(e.host, frameHost));
     if (request.type === 'list') {

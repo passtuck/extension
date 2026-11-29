@@ -31,6 +31,16 @@ const uk = {
   fillOn: 'Заповнити на {host}',
   copiedLabel: 'Скопійовано: {label}',
   empty: 'У сховищі ще немає записів',
+  saveTitle: 'Зберегти логін для {host}?',
+  updateTitle: 'Оновити пароль для {host}?',
+  save: 'Зберегти',
+  update: 'Оновити',
+  notNow: 'Не зараз',
+  folder: 'Папка',
+  noUsername: 'Без логіна',
+  saved: 'Збережено в Passtuck',
+  savedPending: 'Надіслано на підтвердження',
+  saveFailed: 'Не вдалося зберегти. Спробуйте ще раз.',
 };
 
 const en: typeof uk = {
@@ -66,6 +76,16 @@ const en: typeof uk = {
   fillOn: 'Fill on {host}',
   copiedLabel: 'Copied: {label}',
   empty: 'Your vault has no items yet',
+  saveTitle: 'Save login for {host}?',
+  updateTitle: 'Update the password for {host}?',
+  save: 'Save',
+  update: 'Update',
+  notNow: 'Not now',
+  folder: 'Folder',
+  noUsername: 'No username',
+  saved: 'Saved to Passtuck',
+  savedPending: 'Sent for approval',
+  saveFailed: 'Could not save. Try again.',
 };
 
 const browserLang = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase().split('-')[0]).find((l) => l === 'uk' || l === 'en');
