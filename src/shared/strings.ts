@@ -67,6 +67,7 @@ const uk = {
   generate: 'Згенерувати надійний пароль',
   offlineHint: 'Сервер недоступний. Показано збережену копію; зміни недоступні.',
   offline: 'Офлайн',
+  planHint: 'Ваш тариф. Відкрити тарифи',
 };
 
 const en: typeof uk = {
@@ -138,6 +139,7 @@ const en: typeof uk = {
   generate: 'Generate a strong password',
   offlineHint: 'The server is unreachable. Showing the saved copy; changes are unavailable.',
   offline: 'Offline',
+  planHint: 'Your plan. Open plans and pricing',
 };
 
 const browserLang = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase().split('-')[0]).find((l) => l === 'uk' || l === 'en');

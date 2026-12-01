@@ -32,6 +32,41 @@
       padding-left: 34px;
     }
   }
+
+  &__plan {
+    display: inline-flex;
+    flex: none;
+    align-items: center;
+    gap: 5px;
+    height: 26px;
+    padding: 0 10px;
+    border: 1px solid var(--line);
+    border-radius: 999px;
+    color: var(--text-2);
+    font-size: 0.74rem;
+    font-weight: 700;
+    letter-spacing: 0.02em;
+    text-decoration: none;
+    transition:
+      border-color 0.15s,
+      box-shadow 0.15s;
+
+    &:hover {
+      border-color: var(--accent);
+      box-shadow: 0 0 10px var(--accent-soft);
+    }
+
+    &.is-pro,
+    &.is-agency {
+      border-color: transparent;
+      background: var(--accent-soft);
+      color: var(--accent-text);
+
+      &:hover {
+        border-color: var(--accent);
+      }
+    }
+  }
 }
 
 .create-button {
