@@ -28,7 +28,11 @@ export function App() {
           if (next) {
             applyAccountLook(next.locale);
             refreshAccount(next)
-              .then(({ locale, theme }) => {
+              .then(({ locale, theme, relink }) => {
+                if (relink) {
+                  setSession(null);
+                  return;
+                }
                 if (theme) setThemePref(theme);
                 if (locale === next.locale) return;
                 applyAccountLook(locale);

@@ -117,14 +117,18 @@ export async function restore(): Promise<VaultSession | null> {
   return { ...rest, privateKey: await importPrivateKey(fromB64(privateKey)) };
 }
 
-export async function refreshAccount(session: VaultSession): Promise<{ locale: string | null; theme: ThemePref | null }> {
-  const { locale, theme } = await api.me(session.token);
+export async function refreshAccount(session: VaultSession): Promise<{ locale: string | null; theme: ThemePref | null; relink: boolean }> {
+  const { locale, theme, publicKey } = await api.me(session.token);
+  if (publicKey !== session.publicKey && !session.privateKey.pq) {
+    await lock();
+    return { locale, theme, relink: true };
+  }
   if (locale !== session.locale) {
     const stored = await readStored();
     if (stored?.token === session.token) await ext.storage.session.set({ session: { ...stored, locale } });
   }
   await savePrefs({ locale, ...(theme ? { theme } : {}) });
-  return { locale, theme };
+  return { locale, theme, relink: false };
 }
 
 export async function lock(): Promise<void> {
