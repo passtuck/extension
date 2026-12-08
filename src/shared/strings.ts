@@ -1,11 +1,9 @@
 const uk = {
-  server: 'Сервер',
   passwordLabel: 'Пароль',
   signIn: 'Увійти через веб-версію',
   signInText: 'Вхід відбувається у веб-версії Passtuck. Якщо ви вже увійшли там, достатньо підтвердити.',
   linkWaiting: 'Підтвердьте вхід у вкладці веб-версії.',
   linkFailed: 'Не вдалося відкрити веб-версію. Перевірте адресу сервера.',
-  changeServer: 'Змінити',
   lock: 'Заблокувати',
   search: 'Пошук записів',
   forSite: 'Для цього сайту',
@@ -71,13 +69,11 @@ const uk = {
 };
 
 const en: typeof uk = {
-  server: 'Server',
   passwordLabel: 'Password',
   signIn: 'Sign in with the web app',
   signInText: 'You sign in through the Passtuck web app. If you are already signed in there, just confirm.',
   linkWaiting: 'Confirm the sign-in in the web app tab.',
   linkFailed: 'Could not open the web app. Check the server address.',
-  changeServer: 'Change',
   lock: 'Lock',
   search: 'Search items',
   forSite: 'For this site',
@@ -143,13 +139,11 @@ const en: typeof uk = {
 };
 
 const ru: typeof uk = {
-  server: 'Сервер',
   passwordLabel: 'Пароль',
   signIn: 'Войти через веб-версию',
   signInText: 'Вход происходит в веб-версии Passtuck. Если вы уже вошли там, достаточно подтвердить.',
   linkWaiting: 'Подтвердите вход во вкладке веб-версии.',
   linkFailed: 'Не удалось открыть веб-версию. Проверьте адрес сервера.',
-  changeServer: 'Изменить',
   lock: 'Заблокировать',
   search: 'Поиск записей',
   forSite: 'Для этого сайта',

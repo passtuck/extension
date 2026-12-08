@@ -26,7 +26,7 @@ async function clearOfflineCache() {
   const keys = Object.keys(all).filter((k) => k.startsWith(CACHE_PREFIX));
   if (keys.length) await ext.storage.session.remove(keys);
 }
-const DEFAULT_SERVER = 'http://localhost:8080';
+export const DEFAULT_SERVER = 'https://app.passtuck.com';
 
 interface StoredSession {
   server: string;
@@ -53,7 +53,7 @@ export interface Prefs {
 
 export async function loadPrefs(): Promise<Prefs> {
   const { prefs } = (await ext.storage.local.get('prefs')) as { prefs?: Prefs };
-  return { server: DEFAULT_SERVER, ...prefs };
+  return { ...prefs, server: DEFAULT_SERVER };
 }
 
 async function savePrefs(patch: Partial<Prefs>) {

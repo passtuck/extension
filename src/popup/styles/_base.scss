@@ -24,3 +24,7 @@ body:has(.vault) {
 .toast--error {
   color: var(--danger);
 }
+
+body:has(.login) {
+  width: 360px;
+}
