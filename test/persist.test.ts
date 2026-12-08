@@ -46,26 +46,36 @@ describe('persisted extension session', () => {
     const disk = JSON.stringify([...local.values()]);
     expect(disk).not.toContain('PRIVATE-KEY-PKCS8');
     expect(disk).not.toContain(serverKeys.get('tok-1'));
-    expect(await resumeSession(60_000)).toEqual(session);
+    expect(await resumeSession()).toEqual(session);
   });
 
   it('forgets the copy when the session was revoked', async () => {
     await persistSession(session);
     serverKeys.clear();
-    expect(await resumeSession(60_000)).toBeNull();
+    expect(await resumeSession()).toBeNull();
     expect(local.size).toBe(0);
   });
 
-  it('forgets the copy after the idle limit', async () => {
+  it('keeps the session however long the browser was idle', async () => {
     await persistSession(session);
-    expect(await resumeSession(-1)).toBeNull();
-    expect(local.size).toBe(0);
+    const [key] = [...local.keys()];
+    local.set(key!, { ...(local.get(key!) as object), lastActive: 0 });
+    expect(await resumeSession()).toEqual(session);
   });
 
   it('keeps the copy when the server is unreachable', async () => {
     await persistSession(session);
     failWith = new ApiError(0, 'network_error');
-    expect(await resumeSession(60_000)).toBeNull();
+    expect(await resumeSession()).toBeNull();
+    expect(local.size).toBe(1);
+  });
+});
+
+describe('temporary server errors', () => {
+  it('keeps the copy when the server fails for a moment', async () => {
+    await persistSession(session);
+    failWith = new ApiError(503, 'unavailable');
+    expect(await resumeSession()).toBeNull();
     expect(local.size).toBe(1);
   });
 });

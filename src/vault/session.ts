@@ -8,7 +8,6 @@ import { ext } from '../shared/browser';
 import { forgetPersisted, persistSession, resumeSession, touchPersisted } from './persist';
 import { s } from '../shared/strings';
 
-const AUTO_LOCK_MS = 15 * 60 * 1000;
 const CACHE_PREFIX = 'offline:';
 
 const offlineStore = {
@@ -98,17 +97,13 @@ export async function saveLinkedSession(server: string, payload: LinkPayload): P
 }
 
 async function resumed(): Promise<StoredSession | null> {
-  const stored = await resumeSession<StoredSession>(AUTO_LOCK_MS);
+  const stored = await resumeSession<StoredSession>();
   return stored && { ...stored, lastUsed: Date.now() };
 }
 
 export async function restore(): Promise<VaultSession | null> {
   const stored = (await readStored()) ?? (await resumed());
   if (!stored) return null;
-  if (Date.now() - stored.lastUsed > AUTO_LOCK_MS) {
-    await lock();
-    return null;
-  }
   await ext.storage.session.set({ session: { ...stored, lastUsed: Date.now() } });
   await touchPersisted(stored.token);
   setApiBase(stored.server);

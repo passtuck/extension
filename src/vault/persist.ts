@@ -33,19 +33,15 @@ export async function touchPersisted(token: string): Promise<void> {
   if (p?.token === token) await ext.storage.local.set({ [KEY]: { ...p, lastActive: Date.now() } });
 }
 
-export async function resumeSession<T>(maxIdleMs: number): Promise<T | null> {
+export async function resumeSession<T>(): Promise<T | null> {
   const p = await read();
   if (!p) return null;
-  if (Date.now() - p.lastActive > maxIdleMs) {
-    await forgetPersisted();
-    return null;
-  }
   setApiBase(p.server);
   let key: string;
   try {
     key = (await api.sessionKey(p.token)).key;
   } catch (err) {
-    if (!(err instanceof ApiError && err.code === 'network_error')) await forgetPersisted();
+    if (err instanceof ApiError && (err.status === 401 || err.status === 404)) await forgetPersisted();
     return null;
   }
   const raw = fromB64(key);
