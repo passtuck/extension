@@ -3,6 +3,7 @@ import { linkAad, type LinkPayload, type LinkRequest, type LinkResponse } from '
 import { ext } from '../shared/browser';
 import type { TabRequest } from '../shared/messages';
 import { saveLinkedSession, serverOrigin } from '../vault/session';
+import { notifyAllPending } from './captures';
 import { clearEntries } from './entries-cache';
 
 const LINK_TTL_MS = 10 * 60 * 1000;
@@ -88,6 +89,7 @@ export async function completeLink(response: LinkResponse, senderUrl: string, se
   plain.fill(0);
   await saveLinkedSession(pending.server, payload);
   clearEntries();
+  notifyAllPending().catch(() => {});
   if (pending.createdTab && senderTabId !== undefined && senderTabId === pending.tabId) {
     setTimeout(() => ext.tabs.remove(senderTabId).catch(() => {}), 1500);
   }

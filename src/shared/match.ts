@@ -11,3 +11,12 @@ export function hostOf(url: string): string | null {
 
 export const hostMatches = (itemHost: string | null, pageHost: string | null): boolean =>
   !!itemHost && !!pageHost && (pageHost === itemHost || pageHost.endsWith('.' + itemHost));
+
+const SECOND_LEVEL = new Set(['co', 'com', 'org', 'net', 'gov', 'edu', 'ac', 'in', 'kiev', 'kyiv']);
+
+export function siteOf(host: string): string {
+  if (/^\d+(\.\d+){3}$/.test(host) || !host.includes('.')) return host;
+  const labels = host.split('.');
+  const take = labels.length > 2 && labels.at(-1)!.length === 2 && SECOND_LEVEL.has(labels.at(-2)!) ? 3 : 2;
+  return labels.slice(-take).join('.');
+}

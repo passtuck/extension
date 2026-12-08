@@ -1,5 +1,6 @@
 import { ext } from '../shared/browser';
-import type { BackgroundRequest, SaveOffer, SaveResult } from '../shared/messages';
+import type { BackgroundRequest, LockedOffer, OfferReply, SaveOffer, SaveResult } from '../shared/messages';
+import { anyVisiblePassword, docId } from './capture';
 import { s, setStringsLocale } from '../shared/strings';
 import { h, layer, mountOverlay, onTrustedClick } from './overlay';
 
@@ -12,16 +13,34 @@ function close() {
   shown = null;
 }
 
-function render(offer: SaveOffer) {
-  setStringsLocale(offer.locale);
+function frame() {
   const box = h('section', 'save-prompt');
   box.setAttribute('role', 'dialog');
   box.setAttribute('aria-label', 'Passtuck');
-
   const head = h('div', 'save-prompt__head');
   const dismiss = h('button', 'save-prompt__close', '×');
   dismiss.setAttribute('aria-label', s('notNow'));
   head.append(h('span', 'save-prompt__logo'), h('span', 'save-prompt__brand', 'Passtuck'), dismiss);
+  return { box, head, dismiss };
+}
+
+function renderLocked(offer: LockedOffer) {
+  const { box, head, dismiss } = frame();
+  const title = h('p', 'save-prompt__title', s('unlockToSave', { host: offer.host }));
+  const actions = h('div', 'save-prompt__actions');
+  const later = h('button', 'save-prompt__button', s('notNow'));
+  const unlock = h('button', 'save-prompt__button save-prompt__button--primary', s('unlock'));
+  actions.append(later, unlock);
+  box.append(head, title, actions);
+  onTrustedClick(dismiss, close);
+  onTrustedClick(later, close);
+  onTrustedClick(unlock, () => send({ type: 'open-popup' }));
+  return box;
+}
+
+function render(offer: SaveOffer) {
+  setStringsLocale(offer.locale);
+  const { box, head, dismiss } = frame();
 
   const title = h('p', 'save-prompt__title', offer.kind === 'new' ? s('saveTitle', { host: offer.host }) : s('updateTitle', { host: offer.host }));
   const account = h('div', 'save-prompt__account');
@@ -72,11 +91,13 @@ function render(offer: SaveOffer) {
 
 export async function checkSaveOffer() {
   if (window !== window.top) return;
-  const offer = await send<SaveOffer>({ type: 'save-offer' });
-  if (!offer || shown?.id === offer.id) return;
+  const offer = await send<OfferReply>({ type: 'save-offer', docId, loginVisible: anyVisiblePassword() });
+  if (!offer) return;
+  const key = `${offer.id}:${'locked' in offer ? 'locked' : 'open'}`;
+  if (shown?.id === key && shown.box.isConnected) return;
   close();
-  const box = render(offer);
+  const box = 'locked' in offer ? renderLocked(offer) : render(offer);
   mountOverlay();
   layer.append(box);
-  shown = { box, id: offer.id };
+  shown = { box, id: key };
 }

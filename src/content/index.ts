@@ -3,7 +3,7 @@ import type { FillResult, TabRequest } from '../shared/messages';
 import { positionFieldIcons, syncFieldIcons } from './field-icons';
 import { fillCredentials } from './fill';
 import { closeMenu, menuInput, openMenu, positionMenu } from './menu';
-import { rememberFilled, watchSubmissions } from './capture';
+import { notePasswordFields, rememberFilled, watchSubmissions } from './capture';
 import { forwardLinkRequest } from './link-bridge';
 import { isInsideOverlay } from './overlay';
 import { checkSaveOffer } from './save-prompt';
@@ -30,6 +30,7 @@ function toggleMenu(input: HTMLInputElement) {
 }
 
 function rescan() {
+  notePasswordFields();
   syncFieldIcons(toggleMenu);
   schedulePosition();
 }
@@ -52,6 +53,10 @@ ext.runtime.onMessage.addListener((request: TabRequest, sender, reply: (r: FillR
   if (request.type === 'fill-credentials') {
     rememberFilled(request);
     reply(fillCredentials(request.host, request));
+  }
+  if (request.type === 'offer-ready') {
+    checkSaveOffer();
+    reply(true);
   }
   if (request.type === 'link-request') {
     forwardLinkRequest(request.request);

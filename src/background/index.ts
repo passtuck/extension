@@ -5,13 +5,15 @@ import type { BackgroundRequest, FillReply, ListReply } from '../shared/messages
 import { canFill, entryName, entrySubtitle, revealCredentials } from '../vault/entries';
 import { lock, restore } from '../vault/session';
 import { cachedEntries, clearEntries } from './entries-cache';
-import { capture, decide, hasCapture, offer } from './captures';
+import { capture, confirmCapture, decide, hasCapture, lockedOffer, offer, rememberIdentifier, rememberOpener, tabClosed } from './captures';
 import { completeLink, startLink } from './link';
 
 async function fromPage(request: BackgroundRequest, sender: chrome.runtime.MessageSender): Promise<unknown> {
   if (request.type === 'open-popup') return ext.action.openPopup().catch(() => null);
   if (request.type === 'link-complete') return completeLink(request.response, sender.url!, sender.tab?.id);
-  if (request.type === 'capture') return capture(sender.tab!.id!, sender.url!, request.username, request.password);
+  if (request.type === 'capture') return capture(sender.tab!.id!, sender.frameId ?? 0, request.docId, sender.url!, request.username, request.password);
+  if (request.type === 'capture-confirm') return confirmCapture(sender.tab!.id!, request.docId);
+  if (request.type === 'identifier') return rememberIdentifier(sender.tab!.id!, sender.url!, request.username);
   if (request.type === 'link-start') return null;
   if (request.type === 'save-offer' && (sender.frameId !== 0 || !(await hasCapture(sender.tab!.id!)))) return null;
 
@@ -19,10 +21,11 @@ async function fromPage(request: BackgroundRequest, sender: chrome.runtime.Messa
   if (!session) {
     clearEntries();
     if (request.type === 'list') return { locked: true } satisfies ListReply;
+    if (request.type === 'save-offer') return lockedOffer(sender.tab!.id!, request.docId, request.loginVisible);
     return request.type === 'fill' ? ({ ok: false } satisfies FillReply) : null;
   }
   try {
-    if (request.type === 'save-offer') return offer(session, sender.tab!.id!);
+    if (request.type === 'save-offer') return offer(session, sender.tab!.id!, request.docId, request.loginVisible);
     if (request.type === 'save-decide') return decide(session, sender.tab!.id!, request.id, request.save, request.folderId);
     const frameHost = hostOf(sender.url!);
     const matching = (await cachedEntries(session)).filter((e) => canFill(e) && hostMatches(e.host, frameHost));
@@ -55,4 +58,12 @@ ext.runtime.onMessage.addListener((request: BackgroundRequest, sender, reply) =>
   const handled = sender.tab && sender.url ? fromPage(request, sender) : fromExtension(request);
   handled.then(reply, () => reply(null));
   return true;
+});
+
+ext.tabs.onCreated.addListener((tab) => {
+  if (tab.id !== undefined) rememberOpener(tab.id, tab.openerTabId).catch(() => {});
+});
+
+ext.tabs.onRemoved.addListener((tabId) => {
+  tabClosed(tabId).catch(() => {});
 });

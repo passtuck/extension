@@ -18,8 +18,10 @@ export type BackgroundRequest =
   | { type: 'open-popup' }
   | { type: 'link-start'; server: string }
   | { type: 'link-complete'; response: LinkResponse }
-  | { type: 'capture'; username: string; password: string }
-  | { type: 'save-offer' }
+  | { type: 'capture'; docId: string; username: string; password: string }
+  | { type: 'capture-confirm'; docId: string }
+  | { type: 'identifier'; username: string }
+  | { type: 'save-offer'; docId: string; loginVisible: boolean }
   | { type: 'save-decide'; id: string; save: boolean; folderId?: string };
 
 export interface SaveOffer {
@@ -32,13 +34,22 @@ export interface SaveOffer {
   folderId: string | null;
 }
 
+export interface LockedOffer {
+  locked: true;
+  id: string;
+  host: string;
+  username: string;
+}
+
+export type OfferReply = SaveOffer | LockedOffer | null;
+
 export type SaveResult = { ok: true; pending: boolean } | { ok: false };
 
 export type ListReply = { locked: true } | { locked: false; locale: string | null; items: InlineItem[] };
 
 export type FillReply = ({ ok: true; host: string } & Credentials) | { ok: false };
 
-export type TabRequest = ({ type: 'fill-credentials'; host: string } & Credentials) | { type: 'link-request'; request: LinkRequest };
+export type TabRequest = ({ type: 'fill-credentials'; host: string } & Credentials) | { type: 'link-request'; request: LinkRequest } | { type: 'offer-ready' };
 
 export interface FillResult {
   ok: boolean;
