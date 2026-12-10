@@ -27,6 +27,7 @@ interface Props {
   onFavorite: () => void;
   onSave: (value: EditorValue, rotated: boolean) => void;
   onCopy: (text: string, label: string) => void;
+  onScanTotp: () => Promise<string | null>;
 }
 
 export function DetailPane(p: Props) {
@@ -51,6 +52,7 @@ export function DetailPane(p: Props) {
           isNew={isNew}
           saving={p.busy}
           knownTags={p.knownTags}
+          onScanTotp={p.onScanTotp}
           onSave={p.onSave}
           onCancel={() => p.onMode({ kind: 'view' })}
         />

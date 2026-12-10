@@ -12,6 +12,7 @@ import type { VaultSession } from '../../vault/session';
 import { blankValue, copyText, deleteEntry, editorValueOf, fillTab, saveValue, setFavorite } from '../actions';
 import { ALL_FOLDERS, applyFilters, initialFilters, isDefault, suggestedFor, type Filters } from '../filters';
 import { useActiveTab } from '../hooks/useActiveTab';
+import { scanTotpOnPage } from '../qr';
 import { useVault } from '../hooks/useVault';
 import { DetailPane, type Mode } from './DetailPane';
 import { ItemList } from './ItemList';
@@ -67,13 +68,25 @@ export function VaultView({ session, onLock }: { session: VaultSession; onLock: 
     if (preferred) setMode({ kind: 'new', value: blankValue(type), folderId: preferred.project.id });
   };
 
-  const edit = (e: Entry) => run(async () => setMode({ kind: 'edit', value: await editorValueOf(session, e) }));
+  const edit = (e: Entry) =>
+    run(async () => {
+      const value = await editorValueOf(session, e);
+      setSelectedId(e.item.id);
+      setMode({ kind: 'edit', value });
+    });
+
+  const scanTotp = async () => {
+    const found = await scanTotpOnPage();
+    if (found === 'failed') flash(s('qrFailed'), true);
+    else if (!found) flash(s('qrNotFound'), true);
+    return found === 'failed' ? null : found;
+  };
 
   const save = (value: EditorValue, rotated: boolean) =>
     run(async () => {
       const isNew = mode.kind === 'new';
-      const folder = isNew ? creatable.find((f) => f.project.id === (mode as Extract<Mode, { kind: 'new' }>).folderId) : selected;
-      if (!folder) return;
+      const folder = isNew ? creatable.find((f) => f.project.id === (mode as Extract<Mode, { kind: 'new' }>).folderId) : entries.find((e) => e.item.id === value.id);
+      if (!folder) throw new Error(s('saveFailed'));
       const pending = await saveValue(session, folder, value, isNew, rotated);
       setMode({ kind: 'view' });
       await reload();
@@ -152,6 +165,7 @@ export function VaultView({ session, onLock }: { session: VaultSession; onLock: 
               onDelete={() => selected && remove(selected)}
               onFavorite={() => selected && toggleFavorite(selected)}
               onSave={save}
+              onScanTotp={scanTotp}
               onCopy={(text, label) => run(async () => flash(await copyText(text, label)))}
             />
           </>
