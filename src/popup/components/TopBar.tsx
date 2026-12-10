@@ -57,7 +57,7 @@ export function TopBar({ email, folders, folder, query, canCreate, offline, onFo
       </div>
       {plan && (
         <a className={`top-bar__plan is-${plan.plan}`} href={PRICING_URL} target="_blank" rel="noopener noreferrer" title={s('planHint')}>
-          <Icon name="star" size={12} />
+          <Icon name="star" size={14} />
           {LABEL[plan.plan]}
         </a>
       )}
