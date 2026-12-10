@@ -4,17 +4,27 @@ import { ext } from './browser';
 
 export type QrScan = { kind: 'totp'; value: string } | { kind: 'other' } | { kind: 'none' } | { kind: 'failed' };
 
+export interface QrRect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+
 export interface QrRegion {
-  rect: { x: number; y: number; width: number; height: number };
+  rect: QrRect;
   viewport: { width: number; height: number };
 }
 
 const PADDING = 12;
 const MIN_SIDE = 400;
 
-async function captureBitmap(windowId?: number): Promise<ImageBitmap> {
-  const url = windowId === undefined ? await ext.tabs.captureVisibleTab({ format: 'png' }) : await ext.tabs.captureVisibleTab(windowId, { format: 'png' });
-  return createImageBitmap(await (await fetch(url)).blob());
+export async function captureTab(windowId?: number): Promise<string | null> {
+  try {
+    return windowId === undefined ? await ext.tabs.captureVisibleTab({ format: 'png' }) : await ext.tabs.captureVisibleTab(windowId, { format: 'png' });
+  } catch {
+    return null;
+  }
 }
 
 function decode(bitmap: ImageBitmap, region?: QrRegion): QrScan {
@@ -45,10 +55,10 @@ function decode(bitmap: ImageBitmap, region?: QrRegion): QrScan {
   return parseTotp(text) ? { kind: 'totp', value: text } : { kind: 'other' };
 }
 
-export async function scanVisibleTab(windowId?: number, region?: QrRegion): Promise<QrScan> {
+export async function scanShot(shot: string, region?: QrRegion): Promise<QrScan> {
   let bitmap: ImageBitmap;
   try {
-    bitmap = await captureBitmap(windowId);
+    bitmap = await createImageBitmap(await (await fetch(shot)).blob());
   } catch {
     return { kind: 'failed' };
   }
@@ -59,5 +69,17 @@ export async function scanVisibleTab(windowId?: number, region?: QrRegion): Prom
   }
 }
 
+export async function scanVisibleTab(windowId?: number, region?: QrRegion): Promise<QrScan> {
+  const shot = await captureTab(windowId);
+  return shot ? scanShot(shot, region) : { kind: 'failed' };
+}
+
 export const QR_DRAFT_KEY = 'qrDraft';
 export const QR_RESULT_KEY = 'qrResult';
+export const QR_SHOT_KEY = 'qrShot';
+
+export interface QrShot {
+  shot: string;
+  tabId: number;
+  locale: string | null;
+}

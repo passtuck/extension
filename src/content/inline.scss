@@ -1,3 +1,5 @@
+@use '../shared/qr-demo';
+
 $icon-size: 18px;
 $z-top: 2147483647;
 $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
@@ -339,10 +341,11 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   position: fixed;
   inset: 0;
   z-index: $z-top;
-  background: rgb(10 8 24 / 45%);
+  background: rgb(10 8 24 / 55%);
   cursor: crosshair;
   user-select: none;
   touch-action: none;
+  animation: qr-fade 0.2s $ease;
 
   &.is-selecting {
     background: transparent;
@@ -357,7 +360,7 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     display: none;
     border: 2px solid var(--accent);
     border-radius: 6px;
-    box-shadow: 0 0 0 100vmax rgb(10 8 24 / 45%);
+    box-shadow: 0 0 0 100vmax rgb(10 8 24 / 55%);
     pointer-events: none;
   }
 
@@ -365,31 +368,38 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
     display: block;
   }
 
-  &__hint {
+  &__guide {
     position: fixed;
-    top: 16px;
+    top: 50%;
     left: 50%;
     display: flex;
+    flex-direction: column;
     align-items: center;
-    gap: 8px;
-    max-width: calc(100vw - 32px);
-    padding: 10px 14px;
-    translate: -50% 0;
-    background: var(--bg);
-    border: 1px solid var(--line);
-    border-radius: 12px;
-    box-shadow: var(--shadow);
-    font-weight: 600;
+    gap: 14px;
+    translate: -50% -50%;
     pointer-events: none;
-    animation: menu-in 0.18s $ease;
-
-    &.is-error {
-      color: #f2667a;
-    }
   }
 
-  &.is-selecting &__hint {
-    opacity: 0;
+  &.is-selecting &__guide {
+    display: none;
+  }
+}
+
+.qr-hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  text-align: center;
+
+  &.is-error {
+    color: #f2667a;
   }
 }
 
@@ -411,3 +421,11 @@ $ease: cubic-bezier(0.2, 0.7, 0.2, 1);
   font-weight: 600;
   animation: menu-in 0.18s $ease;
 }
+
+@keyframes qr-fade {
+  from {
+    opacity: 0;
+  }
+}
+
+@include qr-demo.qr-demo(#9985f2);

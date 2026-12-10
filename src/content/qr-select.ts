@@ -1,6 +1,7 @@
 import { ext } from '../shared/browser';
 import type { BackgroundRequest } from '../shared/messages';
 import type { QrScan } from '../shared/qr';
+import { qrDemo } from '../shared/qr-demo';
 import { s, setStringsLocale } from '../shared/strings';
 import { h, layer, mountOverlay } from './overlay';
 
@@ -41,10 +42,12 @@ export function startQrSelect(locale: string | null) {
 
   const root = h('div', 'qr-select');
   const frame = h('div', 'qr-select__frame');
-  const hint = h('div', 'qr-select__hint');
+  const guide = h('div', 'qr-select__guide');
+  const hint = h('div', 'qr-hint');
   const hintText = h('span', '', s('qrSelectHint'));
   hint.append(h('span', 'save-prompt__logo'), hintText);
-  root.append(frame, hint);
+  guide.append(qrDemo(), hint);
+  root.append(frame, guide);
   layer.append(root);
 
   let origin: { x: number; y: number } | null = null;

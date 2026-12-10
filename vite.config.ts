@@ -24,7 +24,7 @@ export default defineConfig({
     sourcemap: false,
     modulePreload: false,
     rollupOptions: {
-      input: { popup: 'popup.html', background: 'src/background/index.ts' },
+      input: { popup: 'popup.html', qr: 'qr.html', background: 'src/background/index.ts' },
       output: { entryFileNames: (chunk) => (chunk.name === 'background' ? 'background.js' : 'assets/[name]-[hash].js') },
     },
   },

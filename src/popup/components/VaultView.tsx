@@ -13,7 +13,7 @@ import type { VaultSession } from '../../vault/session';
 import { blankValue, copyText, deleteEntry, editorValueOf, fillTab, saveValue, setFavorite } from '../actions';
 import { ALL_FOLDERS, applyFilters, initialFilters, isDefault, suggestedFor, type Filters } from '../filters';
 import { useActiveTab } from '../hooks/useActiveTab';
-import { QR_DRAFT_KEY, QR_RESULT_KEY, scanVisibleTab } from '../../shared/qr';
+import { captureTab, QR_DRAFT_KEY, QR_RESULT_KEY, QR_SHOT_KEY, scanShot, type QrShot } from '../../shared/qr';
 import { useVault } from '../hooks/useVault';
 import { DetailPane, type Mode } from './DetailPane';
 import { ItemList } from './ItemList';
@@ -90,19 +90,25 @@ export function VaultView({ session, onLock }: { session: VaultSession; onLock: 
   }, []);
 
   const scanTotp = async (draft: EditorValue) => {
-    const found = await scanVisibleTab();
+    const shot = await captureTab();
+    if (!shot) {
+      flash(s('qrFailed'), true);
+      return null;
+    }
+    const found = await scanShot(shot);
     if (found.kind === 'totp') return found.value;
-    if (found.kind === 'failed' || tab.tabId === null || mode.kind === 'view') {
+    if (tab.tabId === null || mode.kind === 'view') {
       flash(s('qrFailed'), true);
       return null;
     }
     await ext.storage.session.set({ [QR_DRAFT_KEY]: { ...mode, value: draft } });
     const started = await ext.tabs.sendMessage(tab.tabId, { type: 'qr-select', locale: session.locale } satisfies TabRequest, { frameId: 0 }).catch(() => null);
-    if (started) window.close();
-    else {
-      await ext.storage.session.remove(QR_DRAFT_KEY);
-      flash(s('reloadPage'), true);
+    if (!started) {
+      const current = await ext.tabs.get(tab.tabId);
+      await ext.storage.session.set({ [QR_SHOT_KEY]: { shot, tabId: tab.tabId, locale: session.locale } satisfies QrShot });
+      await ext.tabs.create({ url: ext.runtime.getURL('qr.html'), index: current.index + 1, windowId: current.windowId });
     }
+    window.close();
     return null;
   };
 

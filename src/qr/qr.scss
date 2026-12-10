@@ -1,0 +1,119 @@
+@use '../shared/qr-demo';
+
+$ease: cubic-bezier(0.2, 0.7, 0.2, 1);
+
+:root {
+  --bg: #1a1829;
+  --line: #332e4d;
+  --text: #f5f2ff;
+  --accent: #9985f2;
+  --danger: #f2667a;
+  --shadow: 0 14px 40px rgb(6 5 16 / 55%);
+  --dim: rgb(10 8 24 / 55%);
+
+  @media (prefers-color-scheme: light) {
+    --bg: #ffffff;
+    --line: #e8e3f8;
+    --text: #29253d;
+    --accent: #826be8;
+    --danger: #d6324a;
+    --shadow: 0 14px 40px rgb(41 37 61 / 16%);
+  }
+}
+
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  min-height: 100%;
+  background: #0d0c14;
+  color: var(--text);
+  font: 13px/1.35 system-ui, -apple-system, 'Segoe UI', sans-serif;
+}
+
+.qr-page__stage {
+  position: relative;
+  display: inline-block;
+  overflow: hidden;
+  vertical-align: top;
+  cursor: crosshair;
+  user-select: none;
+  touch-action: none;
+
+  img {
+    display: block;
+    pointer-events: none;
+  }
+
+  &::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: var(--dim);
+    pointer-events: none;
+  }
+
+  .is-selecting &::after {
+    display: none;
+  }
+}
+
+.qr-page__frame {
+  position: absolute;
+  display: none;
+  border: 2px solid var(--accent);
+  border-radius: 6px;
+  box-shadow: 0 0 0 100vmax var(--dim);
+  pointer-events: none;
+
+  .is-selecting & {
+    display: block;
+  }
+}
+
+.qr-page__guide {
+  position: fixed;
+  top: 50%;
+  left: 50%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  translate: -50% -50%;
+  pointer-events: none;
+
+  .is-selecting & {
+    display: none;
+  }
+}
+
+.qr-page__hint {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  max-width: min(420px, calc(100vw - 32px));
+  padding: 10px 14px;
+  background: var(--bg);
+  border: 1px solid var(--line);
+  border-radius: 12px;
+  box-shadow: var(--shadow);
+  font-weight: 600;
+  text-align: center;
+
+  &.is-error {
+    color: var(--danger);
+  }
+}
+
+.qr-page__logo {
+  width: 18px;
+  height: 18px;
+  background: url('/icon.png') center / contain no-repeat;
+}
+
+@include qr-demo.qr-demo(#9985f2);

@@ -1,0 +1,81 @@
+@mixin qr-demo($accent) {
+  .qr-demo {
+    position: relative;
+    width: 150px;
+    height: 150px;
+
+    &__code {
+      position: absolute;
+      left: 30px;
+      top: 30px;
+      width: 90px;
+      height: 90px;
+      border-radius: 6px;
+      box-shadow: 0 10px 30px rgb(0 0 0 / 35%);
+    }
+
+    &__frame {
+      position: absolute;
+      left: 16px;
+      top: 16px;
+      width: 0;
+      height: 0;
+      border: 2px solid $accent;
+      z-index: 1;
+      border-radius: 6px;
+      background: color-mix(in srgb, #{$accent} 14%, transparent);
+      animation: qr-demo-frame 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    }
+
+    &__cursor {
+      position: absolute;
+      left: 14px;
+      top: 14px;
+      width: 18px;
+      height: 26px;
+      z-index: 2;
+      filter: drop-shadow(0 2px 4px rgb(0 0 0 / 40%));
+      animation: qr-demo-cursor 2.6s cubic-bezier(0.45, 0, 0.25, 1) infinite;
+    }
+  }
+
+  @keyframes qr-demo-frame {
+    0%,
+    12% {
+      width: 0;
+      height: 0;
+      opacity: 1;
+    }
+    62%,
+    82% {
+      width: 118px;
+      height: 118px;
+      opacity: 1;
+    }
+    100% {
+      width: 118px;
+      height: 118px;
+      opacity: 0;
+    }
+  }
+
+  @keyframes qr-demo-cursor {
+    0%,
+    12% {
+      left: 14px;
+      top: 14px;
+      opacity: 1;
+    }
+    62%,
+    82% {
+      left: 132px;
+      top: 132px;
+      opacity: 1;
+    }
+    100% {
+      left: 132px;
+      top: 132px;
+      opacity: 0;
+    }
+  }
+}
