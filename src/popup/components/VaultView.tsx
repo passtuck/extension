@@ -1,4 +1,4 @@
-import { useMemo, useState } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import type { ItemType } from '../../../../app/src/core/index.js';
 import { ApiError, errorMessage } from '../../../../app/src/api';
 import { confirmAction, ConfirmHost } from '../../../../app/src/components/Confirm';
@@ -6,13 +6,14 @@ import type { EditorValue } from '../../../../app/src/components/ItemEditor';
 import { t } from '../../../../app/src/i18n';
 import { ext } from '../../shared/browser';
 import { hostMatches } from '../../shared/match';
+import type { TabRequest } from '../../shared/messages';
 import { s } from '../../shared/strings';
 import { can, canFill, type Entry } from '../../vault/entries';
 import type { VaultSession } from '../../vault/session';
 import { blankValue, copyText, deleteEntry, editorValueOf, fillTab, saveValue, setFavorite } from '../actions';
 import { ALL_FOLDERS, applyFilters, initialFilters, isDefault, suggestedFor, type Filters } from '../filters';
 import { useActiveTab } from '../hooks/useActiveTab';
-import { scanTotpOnPage } from '../qr';
+import { QR_DRAFT_KEY, QR_RESULT_KEY, scanVisibleTab } from '../../shared/qr';
 import { useVault } from '../hooks/useVault';
 import { DetailPane, type Mode } from './DetailPane';
 import { ItemList } from './ItemList';
@@ -75,11 +76,34 @@ export function VaultView({ session, onLock }: { session: VaultSession; onLock: 
       setMode({ kind: 'edit', value });
     });
 
-  const scanTotp = async () => {
-    const found = await scanTotpOnPage();
-    if (found === 'failed') flash(s('qrFailed'), true);
-    else if (!found) flash(s('qrNotFound'), true);
-    return found === 'failed' ? null : found;
+  useEffect(() => {
+    ext.storage.session.get([QR_DRAFT_KEY, QR_RESULT_KEY]).then((stored) => {
+      const draft = stored[QR_DRAFT_KEY] as Exclude<Mode, { kind: 'view' }> | undefined;
+      const result = stored[QR_RESULT_KEY] as string | undefined;
+      ext.storage.session.remove([QR_DRAFT_KEY, QR_RESULT_KEY]);
+      if (!draft) return;
+      const value = result ? { ...draft.value, secret: { ...draft.value.secret, fields: { ...draft.value.secret.fields, totp: result } } } : draft.value;
+      if (draft.kind === 'edit') setSelectedId(value.id);
+      setMode({ ...draft, value });
+      if (result) flash(s('qrApplied'));
+    });
+  }, []);
+
+  const scanTotp = async (draft: EditorValue) => {
+    const found = await scanVisibleTab();
+    if (found.kind === 'totp') return found.value;
+    if (found.kind === 'failed' || tab.tabId === null || mode.kind === 'view') {
+      flash(s('qrFailed'), true);
+      return null;
+    }
+    await ext.storage.session.set({ [QR_DRAFT_KEY]: { ...mode, value: draft } });
+    const started = await ext.tabs.sendMessage(tab.tabId, { type: 'qr-select', locale: session.locale } satisfies TabRequest, { frameId: 0 }).catch(() => null);
+    if (started) window.close();
+    else {
+      await ext.storage.session.remove(QR_DRAFT_KEY);
+      flash(s('reloadPage'), true);
+    }
+    return null;
   };
 
   const save = (value: EditorValue, rotated: boolean) =>

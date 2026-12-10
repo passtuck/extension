@@ -27,7 +27,7 @@ interface Props {
   onFavorite: () => void;
   onSave: (value: EditorValue, rotated: boolean) => void;
   onCopy: (text: string, label: string) => void;
-  onScanTotp: () => Promise<string | null>;
+  onScanTotp: (draft: EditorValue) => Promise<string | null>;
 }
 
 export function DetailPane(p: Props) {

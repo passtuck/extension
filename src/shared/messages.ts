@@ -1,4 +1,5 @@
 import type { LinkRequest, LinkResponse } from '../../../app/src/extensionLink';
+import type { QrRegion } from './qr';
 
 export interface Credentials {
   username: string;
@@ -22,7 +23,8 @@ export type BackgroundRequest =
   | { type: 'capture-confirm'; docId: string }
   | { type: 'identifier'; username: string }
   | { type: 'save-offer'; docId: string; loginVisible: boolean }
-  | { type: 'save-decide'; id: string; save: boolean; folderId?: string };
+  | { type: 'save-decide'; id: string; save: boolean; folderId?: string }
+  | ({ type: 'qr-region' } & QrRegion);
 
 export interface SaveOffer {
   id: string;
@@ -49,7 +51,7 @@ export type ListReply = { locked: true } | { locked: false; locale: string | nul
 
 export type FillReply = ({ ok: true; host: string } & Credentials) | { ok: false };
 
-export type TabRequest = ({ type: 'fill-credentials'; host: string } & Credentials) | { type: 'link-request'; request: LinkRequest } | { type: 'offer-ready' };
+export type TabRequest = ({ type: 'fill-credentials'; host: string } & Credentials) | { type: 'link-request'; request: LinkRequest } | { type: 'offer-ready' } | { type: 'qr-select'; locale: string | null };
 
 export interface FillResult {
   ok: boolean;

@@ -2,13 +2,24 @@ import { ApiError } from '../../../app/src/api';
 import { ext } from '../shared/browser';
 import { hostMatches, hostOf } from '../shared/match';
 import type { BackgroundRequest, FillReply, ListReply } from '../shared/messages';
+import { QR_RESULT_KEY, scanVisibleTab, type QrScan } from '../shared/qr';
 import { canFill, entryName, entrySubtitle, revealCredentials } from '../vault/entries';
 import { lock, restore } from '../vault/session';
 import { cachedEntries, clearEntries } from './entries-cache';
 import { capture, confirmCapture, decide, hasCapture, lockedOffer, offer, rememberIdentifier, rememberOpener, tabClosed } from './captures';
 import { completeLink, startLink } from './link';
 
+async function scanRegion(request: Extract<BackgroundRequest, { type: 'qr-region' }>, sender: chrome.runtime.MessageSender): Promise<QrScan> {
+  const result = await scanVisibleTab(sender.tab!.windowId, { rect: request.rect, viewport: request.viewport });
+  if (result.kind === 'totp') {
+    await ext.storage.session.set({ [QR_RESULT_KEY]: result.value });
+    await ext.action.openPopup().catch(() => null);
+  }
+  return result;
+}
+
 async function fromPage(request: BackgroundRequest, sender: chrome.runtime.MessageSender): Promise<unknown> {
+  if (request.type === 'qr-region') return sender.frameId === 0 ? scanRegion(request, sender) : null;
   if (request.type === 'open-popup') return ext.action.openPopup().catch(() => null);
   if (request.type === 'link-complete') return completeLink(request.response, sender.url!, sender.tab?.id);
   if (request.type === 'capture') return capture(sender.tab!.id!, sender.frameId ?? 0, request.docId, sender.url!, request.username, request.password);

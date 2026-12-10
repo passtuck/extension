@@ -7,6 +7,7 @@ import { notePasswordFields, rememberFilled, watchSubmissions } from './capture'
 import { forwardLinkRequest } from './link-bridge';
 import { isInsideOverlay } from './overlay';
 import { checkSaveOffer } from './save-prompt';
+import { startQrSelect } from './qr-select';
 
 const RESCAN_DELAY_MS = 250;
 const OFFER_DELAY_MS = 800;
@@ -56,6 +57,10 @@ ext.runtime.onMessage.addListener((request: TabRequest, sender, reply: (r: FillR
   }
   if (request.type === 'offer-ready') {
     checkSaveOffer();
+    reply(true);
+  }
+  if (request.type === 'qr-select') {
+    startQrSelect(request.locale);
     reply(true);
   }
   if (request.type === 'link-request') {

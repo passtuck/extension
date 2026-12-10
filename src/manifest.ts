@@ -1,7 +1,7 @@
 export const manifest = {
   "manifest_version": 3,
   "name": "Passtuck",
-  "version": "1.0.3",
+  "version": "1.0.4",
   "description": "Fill logins from your Passtuck vault.",
   "icons": {
     "128": "icon.png"
