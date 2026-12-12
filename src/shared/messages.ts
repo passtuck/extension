@@ -5,6 +5,7 @@ export interface Credentials {
   username: string;
   password: string;
   code: string;
+  insecure?: boolean;
 }
 
 export interface InlineItem {

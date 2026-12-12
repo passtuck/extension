@@ -20,7 +20,7 @@ export async function copyPassword(session: Session, entry: Entry): Promise<stri
 
 export async function fillTab(session: Session, entry: Entry, tabId: number): Promise<string | null> {
   const credentials = await revealCredentials(session, entry);
-  const request: TabRequest = { type: 'fill-credentials', host: entry.host!, ...credentials };
+  const request: TabRequest = { type: 'fill-credentials', host: entry.host!, insecure: entry.insecure, ...credentials };
   const result = (await ext.tabs.sendMessage(tabId, request, { frameId: 0 }).catch(() => null)) as FillResult | null;
   if (!result) return s('reloadPage');
   if (!result.ok) return s('wrongSite');

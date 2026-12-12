@@ -18,9 +18,10 @@ export function fillNewPassword(input: HTMLInputElement, password: string): numb
   return targets.length;
 }
 
-export function fillCredentials(itemHost: string, { username, password, code }: Credentials): FillResult {
+export function fillCredentials(itemHost: string, { username, password, code, insecure }: Credentials): FillResult {
   const pageHost = location.hostname.toLowerCase().replace(/^www\./, '');
-  if (!/^https?:$/.test(location.protocol) || !hostMatches(itemHost, pageHost)) return { ok: false, filled: 0 };
+  const allowed = location.protocol === 'https:' || (insecure && location.protocol === 'http:');
+  if (!allowed || !hostMatches(itemHost, pageHost)) return { ok: false, filled: 0 };
 
   const inputs = [...document.querySelectorAll('input')].filter((i) => isEditable(i) && visibleRect(i));
   const used = new Set<HTMLInputElement>();

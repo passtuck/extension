@@ -50,6 +50,18 @@ describe('filling', () => {
     expect(values().join('')).toBe('123456');
   });
 
+  it('fills on plain http only when the saved address is http', () => {
+    const happy = (window as unknown as { happyDOM: { setURL(url: string): void } }).happyDOM;
+    happy.setURL('http://github.com/login');
+    try {
+      document.body.innerHTML = `<input name="login"><input type="password">`;
+      expect(fillCredentials('github.com', creds)).toEqual({ ok: false, filled: 0 });
+      expect(fillCredentials('github.com', { ...creds, insecure: true })).toEqual({ ok: true, filled: 2 });
+    } finally {
+      happy.setURL('https://github.com/login');
+    }
+  });
+
   it('refuses to fill another site', () => {
     document.body.innerHTML = `<input name="login"><input type="password">`;
     expect(fillCredentials('gitlab.com', creds)).toEqual({ ok: false, filled: 0 });

@@ -13,6 +13,7 @@ export interface Folder {
 export interface Entry extends Folder {
   item: DecryptedItem;
   host: string | null;
+  insecure?: boolean;
 }
 
 export interface Vault {
@@ -48,7 +49,7 @@ export async function loadVault(session: Session): Promise<Vault> {
   const [perFolder, perOrg] = await Promise.all([
     Promise.all(
       folders.map(async (folder) =>
-        (await loadItems(session, folder.project).catch(() => [])).map((item) => ({ ...folder, item, host: hostOf(itemUrl(item.meta)) })),
+        (await loadItems(session, folder.project).catch(() => [])).map((item) => ({ ...folder, item, host: hostOf(itemUrl(item.meta)), insecure: /^\s*http:\/\//i.test(itemUrl(item.meta)) })),
       ),
     ),
     Promise.all(orgIds.map((id) => api.favorites(session.token, id).catch(() => [] as string[]))),

@@ -39,7 +39,8 @@ async function fromPage(request: BackgroundRequest, sender: chrome.runtime.Messa
     if (request.type === 'save-offer') return offer(session, sender.tab!.id!, request.docId, request.loginVisible);
     if (request.type === 'save-decide') return decide(session, sender.tab!.id!, request.id, request.save, request.folderId);
     const frameHost = hostOf(sender.url!);
-    const matching = (await cachedEntries(session)).filter((e) => canFill(e) && hostMatches(e.host, frameHost));
+    const secureFrame = sender.url!.startsWith('https:');
+    const matching = (await cachedEntries(session)).filter((e) => canFill(e) && hostMatches(e.host, frameHost) && (secureFrame || e.insecure));
     if (request.type === 'list') {
       return {
         locked: false,
@@ -49,7 +50,7 @@ async function fromPage(request: BackgroundRequest, sender: chrome.runtime.Messa
     }
     const entry = matching.find((e) => e.item.id === request.id);
     if (!entry?.host) return { ok: false } satisfies FillReply;
-    return { ok: true, host: entry.host, ...(await revealCredentials(session, entry)) } satisfies FillReply;
+    return { ok: true, host: entry.host, insecure: entry.insecure, ...(await revealCredentials(session, entry)) } satisfies FillReply;
   } catch (err) {
     if (err instanceof ApiError && err.status === 401) {
       clearEntries();
