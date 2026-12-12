@@ -17,6 +17,10 @@
   <b>English</b> · <a href="README.uk.md">Українська</a>
 </p>
 
+<p align="center">
+  📖 <a href="https://docs.passtuck.com/en/apps/extension.html"><b>Documentation</b></a>
+</p>
+
 ---
 
 ## About
