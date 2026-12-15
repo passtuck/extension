@@ -1,5 +1,6 @@
 import { ApiError } from '../../../app/src/api';
 import { ext } from '../shared/browser';
+import { disableBuiltinPasswords } from '../shared/builtin-passwords';
 import { hostMatches, hostOf } from '../shared/match';
 import type { BackgroundRequest, FillReply, ListReply } from '../shared/messages';
 import { QR_RESULT_KEY, scanVisibleTab, type QrScan } from '../shared/qr';
@@ -71,6 +72,12 @@ ext.runtime.onMessage.addListener((request: BackgroundRequest, sender, reply) =>
   handled.then(reply, () => reply(null));
   return true;
 });
+
+ext.permissions.onAdded.addListener((added) => {
+  if (added.permissions?.includes('privacy')) void disableBuiltinPasswords();
+});
+
+void disableBuiltinPasswords();
 
 ext.tabs.onCreated.addListener((tab) => {
   if (tab.id !== undefined) rememberOpener(tab.id, tab.openerTabId).catch(() => {});

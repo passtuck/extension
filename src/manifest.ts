@@ -1,7 +1,7 @@
 export const manifest = {
   "manifest_version": 3,
   "name": "Passtuck",
-  "version": "1.0.5",
+  "version": "1.0.6",
   "description": "Fill logins from your Passtuck vault.",
   "icons": {
     "128": "icon.png"
@@ -47,6 +47,9 @@ export const manifest = {
     "activeTab",
     "storage",
     "clipboardWrite"
+  ],
+  "optional_permissions": [
+    "privacy"
   ],
   "content_security_policy": {
     "extension_pages": "script-src 'self' 'wasm-unsafe-eval'; object-src 'self'"

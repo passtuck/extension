@@ -75,6 +75,8 @@ const uk = {
   offlineHint: 'Сервер недоступний. Показано збережену копію; зміни недоступні.',
   offline: 'Офлайн',
   planHint: 'Ваш тариф. Відкрити тарифи',
+  builtinPasswordsOff: 'Вимкнути паролі браузера',
+  builtinPasswordsHint: 'Браузер перестане пропонувати свої паролі й показувати свою підказку поверх Passtuck',
 };
 
 const en: typeof uk = {
@@ -154,6 +156,8 @@ const en: typeof uk = {
   offlineHint: 'The server is unreachable. Showing the saved copy; changes are unavailable.',
   offline: 'Offline',
   planHint: 'Your plan. Open plans and pricing',
+  builtinPasswordsOff: 'Turn off browser passwords',
+  builtinPasswordsHint: 'The browser stops offering its own passwords and showing its suggestions over Passtuck',
 };
 
 const ru: typeof uk = {
@@ -233,6 +237,8 @@ const ru: typeof uk = {
   offlineHint: 'Сервер недоступен. Показана сохранённая копия; изменения недоступны.',
   offline: 'Офлайн',
   planHint: 'Ваш тариф. Открыть тарифы',
+  builtinPasswordsOff: 'Отключить пароли браузера',
+  builtinPasswordsHint: 'Браузер перестанет предлагать свои пароли и показывать свою подсказку поверх Passtuck',
 };
 
 const browserLang = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase().split('-')[0]).find((l) => l === 'uk' || l === 'en');

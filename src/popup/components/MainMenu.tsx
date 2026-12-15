@@ -1,6 +1,7 @@
 import { Wordmark } from '../../../../app/src/components/Brand';
 import { Icon } from '../../../../app/src/components/Icon';
 import { s } from '../../shared/strings';
+import { useBuiltinPasswords } from '../hooks/useBuiltinPasswords';
 import { usePopover } from '../hooks/usePopover';
 
 interface Props {
@@ -11,6 +12,7 @@ interface Props {
 
 export function MainMenu({ email, onOpenWeb, onLock }: Props) {
   const { open, setOpen, ref } = usePopover();
+  const builtin = useBuiltinPasswords();
   const run = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -34,6 +36,11 @@ export function MainMenu({ email, onOpenWeb, onLock }: Props) {
           <button role="menuitem" onClick={run(onOpenWeb)}>
             <Icon name="settings" size={15} />
             <span className="org-menu-name">{s('settings')}</span>
+          </button>
+          <button role="menuitemcheckbox" aria-checked={builtin.off} onClick={builtin.toggle} title={s('builtinPasswordsHint')}>
+            <Icon name="shield" size={15} />
+            <span className="org-menu-name">{s('builtinPasswordsOff')}</span>
+            {builtin.off && <Icon name="check" size={15} />}
           </button>
           <div className="org-menu-sep" />
           <button role="menuitem" onClick={run(onLock)}>
