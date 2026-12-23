@@ -1,4 +1,5 @@
 import type { LinkRequest, LinkResponse } from '../../../app/src/extensionLink';
+import type { PasskeyChoice, PasskeyRequest } from './passkeys';
 import type { QrRegion } from './qr';
 
 export interface Credentials {
@@ -25,6 +26,9 @@ export type BackgroundRequest =
   | { type: 'identifier'; username: string }
   | { type: 'save-offer'; docId: string; loginVisible: boolean }
   | { type: 'save-decide'; id: string; save: boolean; folderId?: string }
+  | { type: 'passkey-available' }
+  | { type: 'passkey-offer'; request: PasskeyRequest }
+  | { type: 'passkey-confirm'; request: PasskeyRequest; choice: PasskeyChoice }
   | ({ type: 'qr-region' } & QrRegion);
 
 export interface SaveOffer {

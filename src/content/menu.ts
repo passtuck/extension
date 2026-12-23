@@ -6,6 +6,7 @@ import { s, setStringsLocale } from '../shared/strings';
 import { rememberFilled } from './capture';
 import { fillCredentials, fillNewPassword } from './fill';
 import { h, layer, onTrustedClick } from './overlay';
+import { conditionalRows } from './passkeys';
 
 const MENU_WIDTH = { min: 260, max: 360 };
 const FLIP_SPACE = 220;
@@ -90,10 +91,10 @@ export async function openMenu(input: HTMLInputElement) {
   current = { box, input };
   positionMenu();
 
-  const reply = await send<ListReply>({ type: 'list' });
+  const [reply, passkeys] = await Promise.all([send<ListReply>({ type: 'list' }), conditionalRows(closeMenu)]);
   if (current?.box !== box) return;
   if (reply && !reply.locked) setStringsLocale(reply.locale);
-  const generator = isNewPassword(input) ? [generatorView(input)] : [];
+  const generator = [...passkeys, ...(isNewPassword(input) ? [generatorView(input)] : [])];
   if (!reply || reply.locked) box.replaceChildren(header(), ...generator, ...lockedView());
   else if (!reply.items.length) box.replaceChildren(header(), ...generator, ...(generator.length ? [] : [h('div', 'menu__note', s('noItemsHere'))]));
   else box.replaceChildren(header(), ...generator, ...reply.items.map(itemView));

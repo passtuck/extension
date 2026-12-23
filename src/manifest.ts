@@ -1,7 +1,7 @@
 export const manifest = {
   "manifest_version": 3,
   "name": "Passtuck",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "description": "Fill logins from your Passtuck vault.",
   "icons": {
     "128": "icon.png"
@@ -30,6 +30,21 @@ export const manifest = {
       ],
       "all_frames": true,
       "run_at": "document_idle"
+    },
+    {
+      "matches": [
+        "http://localhost/*",
+        "https://*/*"
+      ],
+      "exclude_matches": [
+        "https://app.passtuck.com/*"
+      ],
+      "js": [
+        "page.js"
+      ],
+      "all_frames": true,
+      "run_at": "document_start",
+      "world": "MAIN"
     }
   ],
   "web_accessible_resources": [

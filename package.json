@@ -1,10 +1,10 @@
 {
   "name": "passtuck-extension",
-  "version": "1.0.7",
+  "version": "1.0.8",
   "private": true,
   "type": "module",
   "scripts": {
-    "build": "tsc --noEmit && vite build && vite build -c vite.content.config.ts",
+    "build": "tsc --noEmit && vite build && vite build -c vite.content.config.ts && vite build -c vite.page.config.ts",
     "test": "vitest run",
     "typecheck": "tsc --noEmit",
     "package": "npm run build && rm -f passtuck.zip && cd dist && zip -qrX ../passtuck.zip ."

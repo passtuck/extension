@@ -1,5 +1,10 @@
 # Changelog
 
+## 1.0.8
+
+- Passkeys: create them on websites, store them in your vault and sign in with them, including from the menu next to the username field.
+- Setting to leave passkeys to the browser.
+
 ## 1.0.7
 
 - Security: an entry whose address is a shared zone, such as `com` or `co.uk`, is no longer offered on other sites in that zone.

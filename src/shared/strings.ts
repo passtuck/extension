@@ -77,6 +77,18 @@ const uk = {
   planHint: 'Ваш тариф. Відкрити тарифи',
   builtinPasswordsOff: 'Вимкнути паролі браузера',
   builtinPasswordsHint: 'Браузер перестане пропонувати свої паролі й показувати свою підказку поверх Passtuck',
+  passkeySaveTitle: 'Зберегти passkey для {host}?',
+  passkeyUseTitle: 'Увійти на {host} за passkey?',
+  passkeyWhere: 'Куди зберегти',
+  passkeyNew: 'Новий запис',
+  passkeyOther: 'Інший спосіб',
+  passkeyOk: 'Зрозуміло',
+  passkeyExists: 'Passkey для цього акаунта на {host} уже є у Passtuck.',
+  passkeyLocked: 'Увійдіть у Passtuck, щоб використати passkey для {host}.',
+  passkeySaveFailed: 'Не вдалося зберегти passkey, тому сайт його не отримав. Спробуйте ще раз.',
+  passkeyUseFailed: 'Не вдалося ввійти за passkey. Спробуйте ще раз.',
+  passkeys: 'Passkeys у Passtuck',
+  passkeysHint: 'Створювати passkeys на сайтах і входити за ними через Passtuck. Якщо вимкнути, це робитиме браузер.',
 };
 
 const en: typeof uk = {
@@ -158,6 +170,18 @@ const en: typeof uk = {
   planHint: 'Your plan. Open plans and pricing',
   builtinPasswordsOff: 'Turn off browser passwords',
   builtinPasswordsHint: 'The browser stops offering its own passwords and showing its suggestions over Passtuck',
+  passkeySaveTitle: 'Save a passkey for {host}?',
+  passkeyUseTitle: 'Sign in to {host} with a passkey?',
+  passkeyWhere: 'Save to',
+  passkeyNew: 'New entry',
+  passkeyOther: 'Another way',
+  passkeyOk: 'OK',
+  passkeyExists: 'Passtuck already has a passkey for this account on {host}.',
+  passkeyLocked: 'Sign in to Passtuck to use a passkey for {host}.',
+  passkeySaveFailed: 'The passkey could not be saved, so the site did not receive it. Try again.',
+  passkeyUseFailed: 'Could not sign in with the passkey. Try again.',
+  passkeys: 'Passkeys in Passtuck',
+  passkeysHint: 'Create passkeys on sites and sign in with them through Passtuck. When off, the browser handles them.',
 };
 
 const ru: typeof uk = {
@@ -239,6 +263,18 @@ const ru: typeof uk = {
   planHint: 'Ваш тариф. Открыть тарифы',
   builtinPasswordsOff: 'Отключить пароли браузера',
   builtinPasswordsHint: 'Браузер перестанет предлагать свои пароли и показывать свою подсказку поверх Passtuck',
+  passkeySaveTitle: 'Сохранить passkey для {host}?',
+  passkeyUseTitle: 'Войти на {host} по passkey?',
+  passkeyWhere: 'Куда сохранить',
+  passkeyNew: 'Новая запись',
+  passkeyOther: 'Другой способ',
+  passkeyOk: 'Понятно',
+  passkeyExists: 'Passkey для этого аккаунта на {host} уже есть в Passtuck.',
+  passkeyLocked: 'Войдите в Passtuck, чтобы использовать passkey для {host}.',
+  passkeySaveFailed: 'Не удалось сохранить passkey, поэтому сайт его не получил. Попробуйте ещё раз.',
+  passkeyUseFailed: 'Не удалось войти по passkey. Попробуйте ещё раз.',
+  passkeys: 'Passkeys в Passtuck',
+  passkeysHint: 'Создавать passkeys на сайтах и входить по ним через Passtuck. Если выключить, этим займётся браузер.',
 };
 
 const browserLang = (navigator.languages ?? [navigator.language]).map((l) => l.toLowerCase().split('-')[0]).find((l) => l === 'uk' || l === 'en');

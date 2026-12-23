@@ -7,6 +7,7 @@ import { notePasswordFields, rememberFilled, watchSubmissions } from './capture'
 import { forwardLinkRequest } from './link-bridge';
 import { isInsideOverlay } from './overlay';
 import { checkSaveOffer } from './save-prompt';
+import { watchPasskeys } from './passkeys';
 import { startQrSelect } from './qr-select';
 
 const RESCAN_DELAY_MS = 250;
@@ -72,5 +73,6 @@ ext.runtime.onMessage.addListener((request: TabRequest, sender, reply: (r: FillR
 
 watchSubmissions(() => setTimeout(checkSaveOffer, OFFER_DELAY_MS));
 
+watchPasskeys();
 rescan();
 checkSaveOffer();

@@ -2,6 +2,7 @@ import { Wordmark } from '../../../../app/src/components/Brand';
 import { Icon } from '../../../../app/src/components/Icon';
 import { s } from '../../shared/strings';
 import { useBuiltinPasswords } from '../hooks/useBuiltinPasswords';
+import { usePasskeysPref } from '../hooks/usePasskeysPref';
 import { usePopover } from '../hooks/usePopover';
 
 interface Props {
@@ -13,6 +14,7 @@ interface Props {
 export function MainMenu({ email, onOpenWeb, onLock }: Props) {
   const { open, setOpen, ref } = usePopover();
   const builtin = useBuiltinPasswords();
+  const passkeys = usePasskeysPref();
   const run = (action: () => void) => () => {
     setOpen(false);
     action();
@@ -41,6 +43,11 @@ export function MainMenu({ email, onOpenWeb, onLock }: Props) {
             <Icon name="shield" size={15} />
             <span className="org-menu-name">{s('builtinPasswordsOff')}</span>
             {builtin.off && <Icon name="check" size={15} />}
+          </button>
+          <button role="menuitemcheckbox" aria-checked={passkeys.on} onClick={passkeys.toggle} title={s('passkeysHint')}>
+            <Icon name="fingerprint" size={15} />
+            <span className="org-menu-name">{s('passkeys')}</span>
+            {passkeys.on && <Icon name="check" size={15} />}
           </button>
           <div className="org-menu-sep" />
           <button role="menuitem" onClick={run(onLock)}>

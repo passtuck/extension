@@ -48,6 +48,7 @@ export interface Prefs {
   theme?: ThemePref;
   locale?: string | null;
   saveFolder?: string;
+  passkeys?: boolean;
 }
 
 export async function loadPrefs(): Promise<Prefs> {
@@ -55,7 +56,7 @@ export async function loadPrefs(): Promise<Prefs> {
   return { ...prefs, server: DEFAULT_SERVER };
 }
 
-async function savePrefs(patch: Partial<Prefs>) {
+export async function savePrefs(patch: Partial<Prefs>) {
   await ext.storage.local.set({ prefs: { ...(await loadPrefs()), ...patch } });
 }
 

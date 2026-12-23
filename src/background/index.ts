@@ -9,6 +9,7 @@ import { lock, restore } from '../vault/session';
 import { cachedEntries, clearEntries } from './entries-cache';
 import { capture, confirmCapture, decide, hasCapture, lockedOffer, offer, rememberIdentifier, rememberOpener, tabClosed } from './captures';
 import { completeLink, startLink } from './link';
+import { confirmPasskey, offerPasskey, passkeysOn } from './passkeys';
 
 async function scanRegion(request: Extract<BackgroundRequest, { type: 'qr-region' }>, sender: chrome.runtime.MessageSender): Promise<QrScan> {
   const result = await scanVisibleTab(sender.tab!.windowId, { rect: request.rect, viewport: request.viewport });
@@ -34,9 +35,13 @@ async function fromPage(request: BackgroundRequest, sender: chrome.runtime.Messa
     clearEntries();
     if (request.type === 'list') return { locked: true } satisfies ListReply;
     if (request.type === 'save-offer') return lockedOffer(sender.tab!.id!, request.docId, request.loginVisible);
+    if (request.type === 'passkey-offer') return offerPasskey(null, request.request, sender);
     return request.type === 'fill' ? ({ ok: false } satisfies FillReply) : null;
   }
   try {
+    if (request.type === 'passkey-available') return passkeysOn();
+    if (request.type === 'passkey-offer') return await offerPasskey(session, request.request, sender);
+    if (request.type === 'passkey-confirm') return await confirmPasskey(session, request.request, request.choice, sender);
     if (request.type === 'save-offer') return offer(session, sender.tab!.id!, request.docId, request.loginVisible);
     if (request.type === 'save-decide') return decide(session, sender.tab!.id!, request.id, request.save, request.folderId);
     const frameHost = hostOf(sender.url!);
