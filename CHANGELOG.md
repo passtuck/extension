@@ -1,6 +1,6 @@
 # Changelog
 
-## Unreleased
+## 1.0.7
 
 - Security: an entry whose address is a shared zone, such as `com` or `co.uk`, is no longer offered on other sites in that zone.
 - Randomized tests for site matching and server addresses.
