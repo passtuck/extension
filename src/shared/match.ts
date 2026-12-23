@@ -9,10 +9,12 @@ export function hostOf(url: string): string | null {
   }
 }
 
-export const hostMatches = (itemHost: string | null, pageHost: string | null): boolean =>
-  !!itemHost && !!pageHost && (pageHost === itemHost || pageHost.endsWith('.' + itemHost));
-
 const SECOND_LEVEL = new Set(['co', 'com', 'org', 'net', 'gov', 'edu', 'ac', 'in', 'kiev', 'kyiv']);
+
+const SHARED_SUFFIX = /^(?:[^.]+|(?:com|org|net|edu|gov)\.[a-z]{2}|(?:co|ac)\.(?:uk|jp|kr|nz|za|il|in|id|th|ua|at|ke|tz|ug|zw|cr|hu|ve)|(?:in|kiev|kyiv)\.ua)$/;
+
+export const hostMatches = (itemHost: string | null, pageHost: string | null): boolean =>
+  !!itemHost && !!pageHost && (pageHost === itemHost || (!SHARED_SUFFIX.test(itemHost) && pageHost.endsWith('.' + itemHost)));
 
 export function siteOf(host: string): string {
   if (/^\d+(\.\d+){3}$/.test(host) || !host.includes('.')) return host;

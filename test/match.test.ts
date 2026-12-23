@@ -17,4 +17,13 @@ describe('site matching', () => {
     expect(hostMatches('login.example.com', 'example.com')).toBe(false);
     expect(hostMatches(null, 'example.com')).toBe(false);
   });
+
+  it('keeps a login saved for a shared zone off other sites', () => {
+    for (const [item, page] of [['com', 'a.com'], ['www.com', 'a.com'], ['com.ua', 'shop.com.ua'], ['co.uk', 'shop.co.uk']] as const) {
+      expect(hostMatches(hostOf(item), page)).toBe(false);
+    }
+    expect(hostMatches('localhost', 'localhost')).toBe(true);
+    expect(hostMatches('in.gr', 'login.in.gr')).toBe(true);
+    expect(hostMatches('co.io', 'app.co.io')).toBe(true);
+  });
 });
