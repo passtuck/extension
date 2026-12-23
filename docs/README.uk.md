@@ -1,5 +1,5 @@
 <p align="center">
-  <img src="docs/assets/banner.png" alt="Passtuck на телефоні та в браузері" width="100%">
+  <img src="assets/banner.png" alt="Passtuck на телефоні та в браузері" width="100%">
 </p>
 
 <p align="center">
@@ -8,14 +8,14 @@
 </p>
 
 <p align="center">
-  <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-8b74e8" alt="Ліцензія: AGPL-3.0"></a>
+  <a href="../LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-8b74e8" alt="Ліцензія: AGPL-3.0"></a>
   <a href="https://www.bestpractices.dev/projects/18619"><img src="https://www.bestpractices.dev/projects/18619/badge" alt="OpenSSF Best Practices"></a>
   <img src="https://img.shields.io/badge/manifest-v3-8b74e8" alt="Manifest V3">
   <img src="https://img.shields.io/badge/version-1.0.7-8b74e8" alt="Версія 1.0.7">
 </p>
 
 <p align="center">
-  <a href="README.md">English</a> · <b>Українська</b>
+  <a href="../README.md">English</a> · <b>Українська</b>
 </p>
 
 <p align="center">
@@ -89,6 +89,6 @@ test/             Юніт-тести
 
 Copyright © 2026 Passtuck.
 
-Passtuck поширюється за ліцензією [GNU Affero General Public License v3.0](LICENSE). Його можна використовувати, вивчати, змінювати й поширювати, зокрема запускати як сервіс. Якщо ви надаєте змінену версію іншим людям через мережу, ви маєте запропонувати їм її вихідний код на тих самих умовах. Юридично чинним є англійський текст ліцензії.
+Passtuck поширюється за ліцензією [GNU Affero General Public License v3.0](../LICENSE). Його можна використовувати, вивчати, змінювати й поширювати, зокрема запускати як сервіс. Якщо ви надаєте змінену версію іншим людям через мережу, ви маєте запропонувати їм її вихідний код на тих самих умовах. Юридично чинним є англійський текст ліцензії.
 
 Назва «Passtuck» і логотип — торговельні марки проєкту, ліцензія на код на них не поширюється. Публічний форк або сервіс має називатися інакше.
