@@ -9,6 +9,7 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-AGPL--3.0-8b74e8" alt="Ліцензія: AGPL-3.0"></a>
+  <a href="https://www.bestpractices.dev/projects/18619"><img src="https://www.bestpractices.dev/projects/18619/badge" alt="OpenSSF Best Practices"></a>
   <img src="https://img.shields.io/badge/manifest-v3-8b74e8" alt="Manifest V3">
   <img src="https://img.shields.io/badge/version-1.0.5-8b74e8" alt="Версія 1.0.5">
 </p>
